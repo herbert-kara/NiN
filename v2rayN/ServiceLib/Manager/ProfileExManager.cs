@@ -109,7 +109,7 @@ public class ProfileExManager
         // app. Never create one: callers with an empty id get the first real row.
         if (indexId.IsNullOrEmpty())
         {
-            return _lstProfileEx.FirstOrDefault() ?? AddProfileEx(Guid.NewGuid().ToString());
+            return _dicProfileEx.Values.FirstOrDefault() ?? AddProfileEx(Guid.NewGuid().ToString());
         }
         if (_dicProfileEx.TryGetValue(indexId, out var profileEx))
         {

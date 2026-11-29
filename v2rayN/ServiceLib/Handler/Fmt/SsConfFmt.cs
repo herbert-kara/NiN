@@ -46,7 +46,8 @@ public class SsConfFmt
     {
         var msg = ResUI.ConfigurationFormatIncorrect;
 
-        var body = await HttpClientHelper.Instance.TryGetAsync(ToHttpUrl(ssconfUrl));
+        using var downloadHandle = new DownloadService();
+        var body = await downloadHandle.TryDownloadString(ToHttpUrl(ssconfUrl));
         if (body.IsNullOrEmpty())
         {
             return (null, ResUI.FailedReadConfiguration);

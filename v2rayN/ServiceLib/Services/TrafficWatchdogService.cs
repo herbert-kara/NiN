@@ -189,10 +189,12 @@ public class TrafficWatchdogService
         try
         {
             var port = AppManager.Instance.GetLocalPort(EInboundProtocol.socks);
-            var webProxy = new WebProxy($"socks5://{Global.Loopback}:{port}");
+            using var handler = HttpClientHelper.CreateProxySocketsHttpHandler(port, new());
+            handler.ConnectTimeout = ProbeTimeout;
+            using var client = new HttpClient(handler, false);
             // One sample, not the five a delay measurement takes: five samples with a
             // timeout each would take longer than the probe interval.
-            var quality = await ConnectionHandler.GetRealPingQuality(webProxy, 1, token, ProbeTimeout)
+            var quality = await ConnectionHandler.GetRealPingQuality(client, 1, token, ProbeTimeout)
                 .ConfigureAwait(false);
             return quality.Median > 0;
         }

@@ -1132,7 +1132,7 @@ public partial class ProfilesViewModel : MyReactiveObject
             // database and must not be editable or deletable.
             return null;
         }
-        return await AppManager.Instance.GetSubItem(id);
+        return await ConfigDbQuery.GetSubItem(id);
     }
 
     private async Task EditSubAsync(bool blNew)
