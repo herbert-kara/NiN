@@ -253,9 +253,9 @@
   "v2rayN/v2rayN.Desktop/Assets/NotifyIcon4.ico": "c8e19b6164467c4bd6066908e6f47038c957f581f1d197f2b163e3e88b627393",
   "v2rayN/v2rayN.Desktop/Assets/v2rayN.ico": "abe77360eec98dacbe9905d3a4f57ec47a843d7c2a30d103fd9b59a3051cedaf",
   "v2rayN/v2rayN.Desktop/v2rayN.png": "b4c7966128b7fc88815bdc651e21706b6c5afd000c0be8d1d1553a7b0595a2f1",
-  "v2rayN/v2rayN/Resources/NotifyIcon1.ico": "f636ea50cb2e01bd3255f4ad9ee3361300a0bd6f51c3e84418c365927199e5ec",
-  "v2rayN/v2rayN/Resources/NotifyIcon2.ico": "b71993009ecbbe372b17aae4ee08b05ab5d6a4f1c34b9239caee616ef5829e1e",
-  "v2rayN/v2rayN/Resources/NotifyIcon3.ico": "7eb40a79ff3d31bdf0ea79fd8a117efb105dda90ef7ecf812866c3a7119ac2d3",
-  "v2rayN/v2rayN/Resources/NotifyIcon4.ico": "c8e19b6164467c4bd6066908e6f47038c957f581f1d197f2b163e3e88b627393",
-  "v2rayN/v2rayN/Resources/v2rayN.ico": "abe77360eec98dacbe9905d3a4f57ec47a843d7c2a30d103fd9b59a3051cedaf"
+  "v2rayN/v2rayN.Windows/Resources/NotifyIcon1.ico": "f636ea50cb2e01bd3255f4ad9ee3361300a0bd6f51c3e84418c365927199e5ec",
+  "v2rayN/v2rayN.Windows/Resources/NotifyIcon2.ico": "b71993009ecbbe372b17aae4ee08b05ab5d6a4f1c34b9239caee616ef5829e1e",
+  "v2rayN/v2rayN.Windows/Resources/NotifyIcon3.ico": "7eb40a79ff3d31bdf0ea79fd8a117efb105dda90ef7ecf812866c3a7119ac2d3",
+  "v2rayN/v2rayN.Windows/Resources/NotifyIcon4.ico": "c8e19b6164467c4bd6066908e6f47038c957f581f1d197f2b163e3e88b627393",
+  "v2rayN/v2rayN.Windows/Resources/v2rayN.ico": "abe77360eec98dacbe9905d3a4f57ec47a843d7c2a30d103fd9b59a3051cedaf"
 }

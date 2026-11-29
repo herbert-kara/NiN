@@ -16,7 +16,7 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[2]
 
 XAML = [
-    "v2rayN/v2rayN/Views/ProfilesView.xaml",
+    "v2rayN/v2rayN.Windows/Views/ProfilesView.xaml",
     "v2rayN/v2rayN.Desktop/Views/ProfilesView.axaml",
 ]
 

@@ -421,7 +421,7 @@
     <value>參數設定</value>
   </data>
   <data name="menuPromotion" xml:space="preserve">
-    <value>推廣</value>
+    <value>Telegram 頻道</value>
   </data>
   <data name="menuReload" xml:space="preserve">
     <value>重啟服務</value>
@@ -594,6 +594,12 @@
   <data name="TbDialMode" xml:space="preserve">
     <value>dialMode</value>
   </data>
+  <data name="TbTcpUserTimeout" xml:space="preserve">
+    <value>tcpUserTimeout</value>
+  </data>
+  <data name="TbTcpUserTimeoutHint" xml:space="preserve">
+    <value>毫秒（例如 10000）。留空則使用系統預設值</value>
+  </data>
   <data name="TbTargetStrategy" xml:space="preserve">
     <value>targetStrategy</value>
   </data>
@@ -755,9 +761,6 @@
   </data>
   <data name="TbSettingsSystemproxy" xml:space="preserve">
     <value>系統代理設定</value>
-  </data>
-  <data name="TbSettingsTrayMenuServersLimit" xml:space="preserve">
-    <value>工具列右鍵選單設定展示數量限制</value>
   </data>
   <data name="TbSettingsUdpEnabled" xml:space="preserve">
     <value>開啟 UDP</value>
@@ -1100,6 +1103,9 @@
   </data>
   <data name="TbSettingsTunStack" xml:space="preserve">
     <value>協定堆疊</value>
+  </data>
+  <data name="TbSettingsTunDnsMode" xml:space="preserve">
+    <value>DNS 模式</value>
   </data>
   <data name="TbMtu" xml:space="preserve">
     <value>MTU</value>
@@ -2150,13 +2156,16 @@
     <value>freedom（預設）</value>
   </data>
   <data name="TbAetherExitNodeHint" xml:space="preserve">
-    <value>核心經由此設定檔的出站向外連線，如同經由代理鏈的一跳；下方的 finalMask 和 dialMode 只用於 freedom</value>
+    <value>核心經由此設定檔的出站向外連線，如同經由代理鏈的一跳；下方的 finalMask、dialMode 和 tcpUserTimeout 只用於 freedom</value>
   </data>
   <data name="TbAetherExitFinalMask" xml:space="preserve">
     <value>exit-node 的 finalMask 原始 JSON，格式：{ FinalMaskObject }</value>
   </data>
   <data name="TbAetherExitDialMode" xml:space="preserve">
     <value>exit-node dialMode</value>
+  </data>
+  <data name="TbAetherExitTcpUserTimeout" xml:space="preserve">
+    <value>exit-node tcpUserTimeout</value>
   </data>
   <data name="TbLabelNumbered" xml:space="preserve">
     <value>{0}（{1}）</value>
@@ -2577,5 +2586,110 @@
   </data>
   <data name="MsgXrayCopyInUse" xml:space="preserve">
     <value>Xray 核心未更新：仍有 Xray 從 {0} 執行，例如速度或延遲測試；請在其結束後再次更新</value>
+  </data>
+  <data name="menuDonate" xml:space="preserve">
+    <value>捐贈</value>
+  </data>
+  <data name="TbOk" xml:space="preserve">
+    <value>確定</value>
+  </data>
+  <data name="TbCurvePreferences" xml:space="preserve">
+    <value>Curve Preferences</value>
+  </data>
+  <data name="TbEnableSessionResumption" xml:space="preserve">
+    <value>Enable Session Resumption</value>
+  </data>
+  <data name="MsgCurvePreferencesNeedUnsafe" xml:space="preserve">
+    <value>curvePreferences 僅在指紋為 unsafe 時生效。請選擇 unsafe，或清空 curvePreferences。</value>
+  </data>
+  <data name="menuAddMasqueServer" xml:space="preserve">
+    <value>新增 [MASQUE] 節點</value>
+  </data>
+  <data name="menuShowColumns" xml:space="preserve">
+    <value>顯示欄位</value>
+  </data>
+  <data name="TbWarp" xml:space="preserve">
+    <value>Warp</value>
+  </data>
+  <data name="LvPreResolve" xml:space="preserve">
+    <value>預解析節點網域名稱</value>
+  </data>
+  <data name="menuFreezeToThisColumn" xml:space="preserve">
+    <value>凍結至此欄</value>
+  </data>
+  <data name="menuUnfreezeAllColumns" xml:space="preserve">
+    <value>取消所有凍結</value>
+  </data>
+  <data name="menuCurrentlyFrozenColumns" xml:space="preserve">
+    <value>當前已凍結前 {0} 欄</value>
+  </data>
+  <data name="menuHideThisColumn" xml:space="preserve">
+    <value>隱藏此欄</value>
+  </data>
+  <data name="TbFakeIPv6" xml:space="preserve">
+    <value>IPv6 FakeIP</value>
+  </data>
+  <data name="TbFakeIPv6Tips" xml:space="preserve">
+    <value>同時傳回 IPv6 假位址，需啟用 FakeIP 且未封鎖 AAAA 查詢。</value>
+  </data>
+  <data name="FillCorrectFakeIPv4Range" xml:space="preserve">
+    <value>請輸入至少包含兩個位址的有效 IPv4 網段，例如 198.18.0.0/15。</value>
+  </data>
+  <data name="FillCorrectFakeIPv6Range" xml:space="preserve">
+    <value>請輸入至少包含兩個位址的有效 IPv6 網段，例如 fc00::/18。</value>
+  </data>
+  <data name="XdriveProvider" xml:space="preserve">
+    <value>預設服務商</value>
+  </data>
+  <data name="XdriveService" xml:space="preserve">
+    <value>存儲服務 (service)</value>
+  </data>
+  <data name="XdriveRemoteFolder" xml:space="preserve">
+    <value>遠端目錄 (remoteFolder)</value>
+  </data>
+  <data name="XdriveSecrets" xml:space="preserve">
+    <value>存取憑證 Secrets (AK,SK / OAuth)</value>
+  </data>
+  <data name="XdriveS3Endpoint" xml:space="preserve">
+    <value>S3 終端節點</value>
+  </data>
+  <data name="XdriveS3Region" xml:space="preserve">
+    <value>S3 區域</value>
+  </data>
+  <data name="XdriveS3Bucket" xml:space="preserve">
+    <value>S3 儲存桶</value>
+  </data>
+  <data name="XdriveS3PathStyle" xml:space="preserve">
+    <value>S3 強制路徑樣式 (PathStyle)</value>
+  </data>
+  <data name="XdriveExtra" xml:space="preserve">
+    <value>XDRIVE 額外配置</value>
+  </data>
+  <data name="XdriveExtraTip" xml:space="preserve">
+    <value>原始 JSON，格式： { XdriveObject }</value>
+  </data>
+  <data name="TransportHeaderType6" xml:space="preserve">
+    <value>XDRIVE 服務</value>
+  </data>
+  <data name="TransportPathTip6" xml:space="preserve">
+    <value>XDRIVE 遠端目錄</value>
+  </data>
+  <data name="TbSpeedtestSettings" xml:space="preserve">
+    <value>測速設定</value>
+  </data>
+  <data name="MsgCheckUpdateViaLatest" xml:space="preserve">
+    <value>正在透過發佈重新導向檢查 {0} 更新...</value>
+  </data>
+  <data name="MsgCheckUpdateViaApi" xml:space="preserve">
+    <value>正在透過 GitHub API 檢查 {0} 更新...</value>
+  </data>
+  <data name="MsgCheckUpdateViaApiFailed" xml:space="preserve">
+    <value>{0} 的 GitHub API 無法使用</value>
+  </data>
+  <data name="MsgCheckUpdateViaGitRefs" xml:space="preserve">
+    <value>正在透過 git 參照檢查 {0} 更新...</value>
+  </data>
+  <data name="MsgCheckUpdateViaGitRefsFailed" xml:space="preserve">
+    <value>{0} 的 git 參照無法使用</value>
   </data>
 </root>

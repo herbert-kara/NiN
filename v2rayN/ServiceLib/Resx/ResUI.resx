@@ -427,7 +427,7 @@
     <value>Option Setting</value>
   </data>
   <data name="menuPromotion" xml:space="preserve">
-    <value>Promotion</value>
+    <value>Telegram channel</value>
   </data>
   <data name="menuReload" xml:space="preserve">
     <value>Reload</value>
@@ -600,6 +600,12 @@
   <data name="TbDialMode" xml:space="preserve">
     <value>dialMode</value>
   </data>
+  <data name="TbTcpUserTimeout" xml:space="preserve">
+    <value>tcpUserTimeout</value>
+  </data>
+  <data name="TbTcpUserTimeoutHint" xml:space="preserve">
+    <value>Milliseconds (e.g., 10000). Empty = system default.</value>
+  </data>
   <data name="TbTargetStrategy" xml:space="preserve">
     <value>targetStrategy</value>
   </data>
@@ -761,9 +767,6 @@
   </data>
   <data name="TbSettingsSystemproxy" xml:space="preserve">
     <value>System proxy settings</value>
-  </data>
-  <data name="TbSettingsTrayMenuServersLimit" xml:space="preserve">
-    <value>Tray right-click menu display limit</value>
   </data>
   <data name="TbSettingsUdpEnabled" xml:space="preserve">
     <value>Enable UDP</value>
@@ -1112,6 +1115,9 @@
   </data>
   <data name="TbSettingsTunStack" xml:space="preserve">
     <value>Stack</value>
+  </data>
+  <data name="TbSettingsTunDnsMode" xml:space="preserve">
+    <value>DNS mode</value>
   </data>
   <data name="TbMtu" xml:space="preserve">
     <value>MTU</value>
@@ -2173,13 +2179,16 @@ The "Get Certificate" action may fail if a self-signed certificate is used or if
     <value>freedom (default)</value>
   </data>
   <data name="TbAetherExitNodeHint" xml:space="preserve">
-    <value>The core dials out through this profile's outbound, as through a hop of a proxy chain; finalMask and dialMode below are for freedom only</value>
+    <value>The core dials out through this profile's outbound, as through a hop of a proxy chain; finalMask, dialMode and tcpUserTimeout below are for freedom only</value>
   </data>
   <data name="TbAetherExitFinalMask" xml:space="preserve">
     <value>exit-node finalMask raw JSON, format: { FinalMaskObject }</value>
   </data>
   <data name="TbAetherExitDialMode" xml:space="preserve">
     <value>exit-node dialMode</value>
+  </data>
+  <data name="TbAetherExitTcpUserTimeout" xml:space="preserve">
+    <value>exit-node tcpUserTimeout</value>
   </data>
   <data name="TbLabelNumbered" xml:space="preserve">
     <value>{0} ({1})</value>
@@ -2600,5 +2609,107 @@ The "Get Certificate" action may fail if a self-signed certificate is used or if
   </data>
   <data name="MsgXrayCopyInUse" xml:space="preserve">
     <value>Xray-core was not updated: an Xray still runs from {0}, as a speed or latency test does; update again once it has ended</value>
+  </data>
+  <data name="menuDonate" xml:space="preserve">
+    <value>Donate</value>
+  </data>
+  <data name="TbOk" xml:space="preserve">
+    <value>OK</value>
+  </data>
+  <data name="TbCurvePreferences" xml:space="preserve">
+    <value>Curve Preferences</value>
+  </data>
+  <data name="TbEnableSessionResumption" xml:space="preserve">
+    <value>Enable Session Resumption</value>
+  </data>
+  <data name="MsgCurvePreferencesNeedUnsafe" xml:space="preserve">
+    <value>curvePreferences only apply with the unsafe fingerprint. Choose unsafe, or clear curvePreferences.</value>
+  </data>
+  <data name="TbFakeIPv6" xml:space="preserve">
+    <value>IPv6 FakeIP</value>
+  </data>
+  <data name="TbFakeIPv6Tips" xml:space="preserve">
+    <value>Return fake IPv6 addresses as well. Requires FakeIP to be enabled and AAAA queries to be allowed.</value>
+  </data>
+  <data name="FillCorrectFakeIPv4Range" xml:space="preserve">
+    <value>Enter a valid IPv4 CIDR range with at least two addresses, for example 198.18.0.0/15.</value>
+  </data>
+  <data name="FillCorrectFakeIPv6Range" xml:space="preserve">
+    <value>Enter a valid IPv6 CIDR range with at least two addresses, for example fc00::/18.</value>
+  </data>
+  <data name="menuShowColumns" xml:space="preserve">
+    <value>Show columns</value>
+  </data>
+  <data name="TbWarp" xml:space="preserve">
+    <value>Warp</value>
+  </data>
+  <data name="LvPreResolve" xml:space="preserve">
+    <value>Pre-resolve server domains</value>
+  </data>
+  <data name="menuFreezeToThisColumn" xml:space="preserve">
+    <value>Freeze up to this column</value>
+  </data>
+  <data name="menuUnfreezeAllColumns" xml:space="preserve">
+    <value>Unfreeze all columns</value>
+  </data>
+  <data name="menuCurrentlyFrozenColumns" xml:space="preserve">
+    <value>Currently frozen first {0} column(s)</value>
+  </data>
+  <data name="menuHideThisColumn" xml:space="preserve">
+    <value>Hide this column</value>
+  </data>
+  <data name="XdriveProvider" xml:space="preserve">
+    <value>Preset Provider</value>
+  </data>
+  <data name="XdriveService" xml:space="preserve">
+    <value>Storage service (service)</value>
+  </data>
+  <data name="XdriveRemoteFolder" xml:space="preserve">
+    <value>Remote folder (remoteFolder)</value>
+  </data>
+  <data name="XdriveSecrets" xml:space="preserve">
+    <value>Secrets (AK,SK / OAuth)</value>
+  </data>
+  <data name="XdriveS3Endpoint" xml:space="preserve">
+    <value>S3 Endpoint</value>
+  </data>
+  <data name="XdriveS3Region" xml:space="preserve">
+    <value>S3 Region</value>
+  </data>
+  <data name="XdriveS3Bucket" xml:space="preserve">
+    <value>S3 Bucket</value>
+  </data>
+  <data name="XdriveS3PathStyle" xml:space="preserve">
+    <value>S3 Force Path Style</value>
+  </data>
+  <data name="XdriveExtra" xml:space="preserve">
+    <value>XDRIVE Extra</value>
+  </data>
+  <data name="XdriveExtraTip" xml:space="preserve">
+    <value>Raw JSON, format: { XdriveObject }</value>
+  </data>
+  <data name="TransportHeaderType6" xml:space="preserve">
+    <value>XDRIVE service</value>
+  </data>
+  <data name="TransportPathTip6" xml:space="preserve">
+    <value>XDRIVE remote folder</value>
+  </data>
+  <data name="TbSpeedtestSettings" xml:space="preserve">
+    <value>Speedtest Settings</value>
+  </data>
+  <data name="MsgCheckUpdateViaLatest" xml:space="preserve">
+    <value>Checking {0} updates via release redirect...</value>
+  </data>
+  <data name="MsgCheckUpdateViaApi" xml:space="preserve">
+    <value>Checking {0} updates via GitHub API...</value>
+  </data>
+  <data name="MsgCheckUpdateViaApiFailed" xml:space="preserve">
+    <value>GitHub API for {0} is unavailable</value>
+  </data>
+  <data name="MsgCheckUpdateViaGitRefs" xml:space="preserve">
+    <value>Checking {0} updates via git references...</value>
+  </data>
+  <data name="MsgCheckUpdateViaGitRefsFailed" xml:space="preserve">
+    <value>Git references for {0} are unavailable</value>
   </data>
 </root>

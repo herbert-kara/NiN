@@ -222,6 +222,7 @@ public class AddServerAetherViewModelTests
         await vm.ExitNode.Name.Should().BeEqualTo(string.Empty);
         await vm.ExitNode.IsFreedom.Should().BeTrue();
         await vm.FinalMask.Text.Should().BeEqualTo(string.Empty);
+        await vm.DialMode.Text.Should().BeEqualTo(string.Empty);
         await vm.Command.Should().BeEqualTo(string.Empty);
         // The command box shows the command the settings build.
         await vm.CommandText.Should().BeEqualTo(vm.BuiltCommand);
@@ -476,7 +477,7 @@ public class AddServerAetherViewModelTests
         await (await Editor(new FakeSource(), chosen)).ExitNode.Name.Should().BeEqualTo("germany");
         // The finalMask and the dialMode set before are kept, out of use, for freedom again.
         vm.FinalMask.Text = """{"tcp": []}""";
-        vm.DialMode = "custom";
+        vm.DialMode.Text = "custom";
         await vm.ToProfileItem().Finalmask.Should().BeEqualTo("""{"tcp": []}""");
         await vm.ToProfileItem().DialMode.Should().BeEqualTo("custom");
         await vm.ExitNode.IsFreedom.Should().BeFalse();
@@ -612,12 +613,70 @@ public class AddServerAetherViewModelTests
         vm.TargetStrategy = string.Empty;
         // The exit-node's finalMask and dialMode stand outside the fold.
         vm.FinalMask.Text = """{"tcp": []}""";
-        vm.DialMode = "custom";
+        vm.DialMode.Text = "custom";
         await vm.HasOtherSettings.Should().BeFalse();
 
         // A profile that holds one opens with the fold open.
         var dns = await Editor(new FakeSource(), With(new ProtocolExtraItem { AetherDns = "1.1.1.1" }));
         await dns.OtherSettingsExpanded.Should().BeTrue();
+    }
+
+    [Test]
+    public async Task TheExitNodesTcpUserTimeoutShowsOnlyWhereTheCoreConnectsOutOverTcp()
+    {
+        // PattN: MASQUE over HTTP/3, the default, and WireGuard reach WARP over UDP; over HTTP/2, or through Tor or Psiphon
+        // alone or around the tunnel, the core dials out over TCP.
+        var vm = await Editor(new FakeSource());
+        await vm.ShowTcpUserTimeout.Should().BeFalse();
+        vm.TransportIndex = AetherTransport.All.ToList().IndexOf(AetherTransport.Http2);
+        await vm.ShowTcpUserTimeout.Should().BeTrue();
+        vm.ProtocolIndex = AetherProtocol.All.ToList().IndexOf(AetherProtocol.WireGuard);
+        await vm.ShowTcpUserTimeout.Should().BeFalse();
+        vm.TorIndex = AetherTor.All.ToList().IndexOf(AetherTor.Only);
+        await vm.ShowTcpUserTimeout.Should().BeTrue();
+        vm.TorIndex = AetherTor.All.ToList().IndexOf(AetherTor.Chain);
+        await vm.ShowTcpUserTimeout.Should().BeFalse();
+        vm.ProtocolIndex = AetherProtocol.All.ToList().IndexOf(AetherProtocol.Masque);
+        vm.TransportIndex = AetherTransport.All.ToList().IndexOf(AetherTransport.Http3);
+        vm.TorIndex = AetherTor.All.ToList().IndexOf(AetherTor.Reverse);
+        await vm.ShowTcpUserTimeout.Should().BeTrue();
+        vm.TorIndex = 0;
+        vm.PsiphonIndex = AetherPsiphon.All.ToList().IndexOf(AetherPsiphon.Only);
+        await vm.ShowTcpUserTimeout.Should().BeTrue();
+        vm.PsiphonIndex = 0;
+        await vm.ShowTcpUserTimeout.Should().BeFalse();
+
+        // A command written by hand runs in place of the settings.
+        vm.Command = "aether --protocol masque --h2";
+        await vm.ShowTcpUserTimeout.Should().BeTrue();
+        vm.Command = string.Empty;
+        await vm.ShowTcpUserTimeout.Should().BeFalse();
+    }
+
+    [Test]
+    public async Task TheExitNodesTcpUserTimeoutIsKeptInTheFoldAndSavedAsAWholeNumberAboveZeroOrNone()
+    {
+        var vm = await Editor(new FakeSource());
+        await vm.TcpUserTimeout.Should().BeNull();
+        await vm.ToProfileItem().TcpUserTimeout.Should().BeNull();
+
+        vm.TcpUserTimeout = 10000;
+        await vm.HasOtherSettings.Should().BeTrue();
+        await vm.ToProfileItem().TcpUserTimeout.Should().BeEqualTo(10000);
+        // Kept while it does not count, as the other settings a choice hides are.
+        vm.ProtocolIndex = AetherProtocol.All.ToList().IndexOf(AetherProtocol.WireGuard);
+        await vm.ToProfileItem().TcpUserTimeout.Should().BeEqualTo(10000);
+        vm.TcpUserTimeout = 0;
+        await vm.HasOtherSettings.Should().BeFalse();
+        await vm.ToProfileItem().TcpUserTimeout.Should().BeNull();
+
+        // A profile that holds one opens with it, and with the fold open.
+        var profile = With(new ProtocolExtraItem { AetherProtocol = AetherProtocol.Masque.Type, AetherTransport = AetherTransport.Http2.Type });
+        profile.TcpUserTimeout = 7000;
+        var held = await Editor(new FakeSource(), profile);
+        await held.TcpUserTimeout.Should().BeEqualTo(7000);
+        await held.OtherSettingsExpanded.Should().BeTrue();
+        await held.ShowTcpUserTimeout.Should().BeTrue();
     }
 
     [Test]
@@ -1887,6 +1946,27 @@ public class AddServerAetherViewModelTests
 
         await source.KeyChecks.Should().BeEqualTo(2);
         await source.Saved.Single().Remarks.Should().BeEqualTo("edited meanwhile");
+    }
+
+    [Test]
+    public async Task TheExitNodesDialModeIsAPresetFieldSavedAsItHolds()
+    {
+        var (oobName, oob) = Global.DialModePresets[0];
+        var profile = With(new ProtocolExtraItem { AetherProtocol = AetherProtocol.Masque.Type });
+        profile.DialMode = oob;
+        var vm = await Editor(new FakeSource(), profile);
+
+        await vm.DialMode.Text.Should().BeEqualTo(oob);
+        await vm.DialMode.Matched;
+        await vm.DialMode.HeldName.Should().BeEqualTo(oobName);
+        await vm.DialMode.Setting.Should().BeEqualTo("dialMode");
+        // Default blanks it, a pick puts the preset back, and a blank one is saved as none.
+        await vm.DialMode.ChooseAtAsync(0);
+        await vm.ToProfileItem().DialMode.Should().BeEqualTo(string.Empty);
+        await vm.DialMode.ChooseAtAsync(1);
+        await vm.ToProfileItem().DialMode.Should().BeEqualTo(oob);
+        vm.DialMode.Text = " ";
+        await vm.ToProfileItem().DialMode.Should().BeEqualTo(string.Empty);
     }
 
     #endregion save

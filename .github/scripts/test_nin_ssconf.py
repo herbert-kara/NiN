@@ -10,10 +10,10 @@ Each test below pins one of the call sites or the parse contract.
 import re
 import unittest
 from pathlib import Path
+from nin_src import handler_text
 
 REPO = Path(__file__).resolve().parents[2]
 FMT = REPO / "v2rayN/ServiceLib/Handler/Fmt/SsConfFmt.cs"
-IMPORTER = REPO / "v2rayN/ServiceLib/Handler/ConfigHandler.cs"
 GLOBAL = REPO / "v2rayN/ServiceLib/Global.cs"
 
 
@@ -24,7 +24,7 @@ def read(path):
 class SsConfImportTests(unittest.TestCase):
     def setUp(self):
         self.fmt = read(FMT)
-        self.importer = read(IMPORTER)
+        self.importer = handler_text(REPO)
         self.glob = read(GLOBAL)
 
     def test_scheme_is_declared_once(self):
@@ -63,9 +63,9 @@ class SsConfImportTests(unittest.TestCase):
     def test_add_by_url_imports_a_key_instead_of_storing_it(self):
         """A key is one profile. Stored as a subscription, every refresh would
         download a key document and import nothing."""
-        marker = "public static async Task<int> AddSubItem(Config config, string url)"
+        marker = "public static async Task<int> AddSubItem(string url)"
         body = self.importer[self.importer.index(marker):self.importer.index(marker) + 900]
-        self.assertIn("AddBatchServers(config, url, config.SubIndexId, false)", body)
+        self.assertIn("AddBatchServers(url, CurrentConfig.SubIndexId, false)", body)
         self.assertNotIn("ToHttpUrl(url)", body)
 
     def test_key_name_becomes_the_remark(self):

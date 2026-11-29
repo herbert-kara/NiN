@@ -11,17 +11,17 @@ future merge from quietly going back to giving up on a taken port.
 import re
 import unittest
 from pathlib import Path
+from nin_src import handler_text
 
 ROOT = Path(__file__).resolve().parents[2]
 PORTS = ROOT / "v2rayN/ServiceLib/Aether/AetherPorts.cs"
-LOAD = ROOT / "v2rayN/ServiceLib/Handler/ConfigHandler.cs"
 CORE_LOAD = ROOT / "v2rayN/ServiceLib/Aether/AetherCoreLoad.cs"
 
 
 class NiNAetherPortMoveTests(unittest.TestCase):
     def test_the_settings_load_moves_a_taken_block(self):
-        src = LOAD.read_text(encoding="utf-8-sig")
-        m = re.search(r"public static Config\? LoadConfig\(\).*?\n    \}", src, re.S)
+        src = handler_text(ROOT)
+        m = re.search(r"(?:public|private) static Config\? LoadConfig\(\).*?\n    \}", src, re.S)
         self.assertIsNotNone(m, "LoadConfig is missing")
         body = m.group(0)
         self.assertIn(
@@ -36,7 +36,7 @@ class NiNAetherPortMoveTests(unittest.TestCase):
             "of them knows about dials a listener nobody opened")
 
     def test_the_move_comes_after_the_mixed_port_is_known(self):
-        src = LOAD.read_text(encoding="utf-8-sig")
+        src = handler_text(ROOT)
         inbound = src.find("config.Inbound.Add(inItem)")
         move = src.find("AetherPorts.FreeListenPort(")
         self.assertGreater(inbound, -1, "the default inbound is missing")
@@ -50,7 +50,7 @@ class NiNAetherPortMoveTests(unittest.TestCase):
             "the candidate block must stay clear of the app's own local ports")
 
     def test_the_probe_is_the_cores_own_tcp_and_udp_one(self):
-        src = LOAD.read_text(encoding="utf-8-sig")
+        src = handler_text(ROOT)
         move = src.find("AetherPorts.FreeListenPort(")
         self.assertIn(
             "AetherCoreLoad.CanListen",

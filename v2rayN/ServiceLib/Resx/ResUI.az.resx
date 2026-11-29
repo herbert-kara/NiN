@@ -418,7 +418,7 @@
     <value>Seçim parametrləri</value>
   </data>
   <data name="menuPromotion" xml:space="preserve">
-    <value>Tanıtım</value>
+    <value>Telegram kanalı</value>
   </data>
   <data name="menuReload" xml:space="preserve">
     <value>Yenidən yüklə</value>
@@ -591,6 +591,12 @@
   <data name="TbDialMode" xml:space="preserve">
     <value>dialMode</value>
   </data>
+  <data name="TbTcpUserTimeout" xml:space="preserve">
+    <value>tcpUserTimeout</value>
+  </data>
+  <data name="TbTcpUserTimeoutHint" xml:space="preserve">
+    <value>Millisaniyə (məsələn, 10000). Boş = sistemin standartı.</value>
+  </data>
   <data name="TbTargetStrategy" xml:space="preserve">
     <value>targetStrategy</value>
   </data>
@@ -752,9 +758,6 @@
   </data>
   <data name="TbSettingsSystemproxy" xml:space="preserve">
     <value>Sistem proksisi parametrləri</value>
-  </data>
-  <data name="TbSettingsTrayMenuServersLimit" xml:space="preserve">
-    <value>Sistem panelinin sağ klik menyusunda göstərilən elementlərin həddi</value>
   </data>
   <data name="TbSettingsUdpEnabled" xml:space="preserve">
     <value>UDP-ni aktiv et</value>
@@ -1101,6 +1104,9 @@
   <data name="TbSettingsTunStack" xml:space="preserve">
     <value>Stek</value>
   </data>
+  <data name="TbSettingsTunDnsMode" xml:space="preserve">
+    <value>DNS rejimi</value>
+  </data>
   <data name="TbMtu" xml:space="preserve">
     <value>MTU</value>
   </data>
@@ -1174,7 +1180,7 @@
     <value>ACK aşkarlaması mümkün olmadıqda ehtiyat gecikmə (məsələn, 500ms). Yalnız sing-box. Boş = standart.</value>
   </data>
   <data name="FillFragmentParameterError" xml:space="preserve">
-    <value>Aralıq formatı yanlışdır. &apos;başlanğıc-son&apos; formatından istifadə edin (məsələn, 50-100).</value>
+    <value>Aralıq formatı yanlışdır. 'başlanğıc-son' formatından istifadə edin (məsələn, 50-100).</value>
   </data>
   <data name="TbSettingsEnableCacheFile4Sbox" xml:space="preserve">
     <value>sing-box üçün keş faylını aktiv et (qayda dəsti faylları)</value>
@@ -1477,7 +1483,7 @@
     <value>SVCB və HTTPS sorğularını blokla</value>
   </data>
   <data name="TbDNSHostsConfig" xml:space="preserve">
-    <value>DNS hostları: (hər sətirdə &quot;domain1 ip1 ip2&quot;)</value>
+    <value>DNS hostları: (hər sətirdə "domain1 ip1 ip2")</value>
   </data>
   <data name="ThBasicDNSSettings" xml:space="preserve">
     <value>Əsas DNS parametrləri</value>
@@ -1582,25 +1588,25 @@
     <value>Ehtiyat seçim</value>
   </data>
   <data name="MsgCoreNotSupportNetwork" xml:space="preserve">
-    <value>&apos;{0}&apos; nüvəsi &apos;{1}&apos; şəbəkə növünü dəstəkləmir</value>
+    <value>'{0}' nüvəsi '{1}' şəbəkə növünü dəstəkləmir</value>
   </data>
   <data name="MsgCoreNotSupportProtocolTransport" xml:space="preserve">
     <value>'{0}' nüvəsi '{1}' protokolunu '{2}' ötürmə protokolu ilə dəstəkləmir</value>
   </data>
   <data name="MsgCoreNotSupportProtocol" xml:space="preserve">
-    <value>&apos;{0}&apos; nüvəsi &apos;{1}&apos; protokolunu dəstəkləmir</value>
+    <value>'{0}' nüvəsi '{1}' protokolunu dəstəkləmir</value>
   </data>
   <data name="MsgInvalidProperty" xml:space="preserve">
     <value>{0} xassəsi yanlışdır, yoxlayın</value>
   </data>
   <data name="MsgNotSupportProtocol" xml:space="preserve">
-    <value>&apos;{0}&apos; protokolu dəstəklənmir</value>
+    <value>'{0}' protokolu dəstəklənmir</value>
   </data>
   <data name="TbSettingsHide2TrayWhenCloseTip" xml:space="preserve">
     <value>Sistemdə sistem paneli funksiyası yoxdursa, bunu aktiv etməyin</value>
   </data>
   <data name="TbRuleTypeTips" xml:space="preserve">
-    <value>Marşrutlaşdırma və DNS üçün ayrı qaydalar təyin edə və ya hər ikisinə tətbiq etmək üçün &quot;ALL&quot; seçə bilərsiniz</value>
+    <value>Marşrutlaşdırma və DNS üçün ayrı qaydalar təyin edə və ya hər ikisinə tətbiq etmək üçün "ALL" seçə bilərsiniz</value>
   </data>
   <data name="TbRuleType" xml:space="preserve">
     <value>Qayda növü</value>
@@ -1678,10 +1684,10 @@ Təyin edildikdə sertifikat sabitlənəcək və "Təhlükəsiz olmayan əlaqəy
     <value>Standart olaraq yalnız marşrutlaşdırma zamanı həll üçün çağırılır; uzaq serverin bu DNS-ə çata bildiyinə əmin olun</value>
   </data>
   <data name="TbDirectResolveStrategyTips" xml:space="preserve">
-    <value>Təyin edilməyibsə və ya &quot;AsIs&quot; seçilibsə, DNS həlli sistem DNS-indən istifadə edir; əks halda daxili DNS modulu istifadə olunur.</value>
+    <value>Təyin edilməyibsə və ya "AsIs" seçilibsə, DNS həlli sistem DNS-indən istifadə edir; əks halda daxili DNS modulu istifadə olunur.</value>
   </data>
   <data name="TbRemoteResolveStrategyTips" xml:space="preserve">
-    <value>Təyin edilməyibsə və ya &quot;AsIs&quot; seçilibsə, DNS həlli uzaq serverin DNS-i tərəfindən aparılır; əks halda daxili DNS modulu istifadə olunur.</value>
+    <value>Təyin edilməyibsə və ya "AsIs" seçilibsə, DNS həlli uzaq serverin DNS-i tərəfindən aparılır; əks halda daxili DNS modulu istifadə olunur.</value>
   </data>
   <data name="TbHopInt7" xml:space="preserve">
     <value>Port dəyişmə intervalı</value>
@@ -1915,7 +1921,7 @@ Təyin edildikdə sertifikat sabitlənəcək və "Təhlükəsiz olmayan əlaqəy
     <value>HTTP başlıqları (JSON)</value>
   </data>
   <data name="SubRequestHeadersTips" xml:space="preserve">
-    <value>İstəyə bağlıdır. Nümunə: {&quot;X-hwid&quot;: &quot;my_device&quot;}. Dəyərlər abunəlik çevirmə xidməti də daxil olmaqla, bu qrupdakı bütün URL-lər üçün standart başlıqları əvəz edir.</value>
+    <value>İstəyə bağlıdır. Nümunə: {"X-hwid": "my_device"}. Dəyərlər abunəlik çevirmə xidməti də daxil olmaqla, bu qrupdakı bütün URL-lər üçün standart başlıqları əvəz edir.</value>
   </data>
   <data name="SubRequestHeadersInvalid" xml:space="preserve">
     <value>HTTP başlıqları yanlışdır. Unikal başlıq adları və sətir dəyərləri olan JSON obyektindən istifadə edin. Başlıq adlarında və dəyərlərində sətirsonu simvolları olmamalıdır.</value>
@@ -2146,13 +2152,16 @@ Təyin edildikdə sertifikat sabitlənəcək və "Təhlükəsiz olmayan əlaqəy
     <value>freedom (standart)</value>
   </data>
   <data name="TbAetherExitNodeHint" xml:space="preserve">
-    <value>Nüvə bu profilin çıxışı vasitəsilə, proksi zəncirinin bir halqası kimi xaricə qoşulur; aşağıdakı finalMask və dialMode yalnız freedom üçündür</value>
+    <value>Nüvə bu profilin çıxışı vasitəsilə, proksi zəncirinin bir halqası kimi xaricə qoşulur; aşağıdakı finalMask, dialMode və tcpUserTimeout yalnız freedom üçündür</value>
   </data>
   <data name="TbAetherExitFinalMask" xml:space="preserve">
     <value>exit-node finalMask xam JSON, format: { FinalMaskObject }</value>
   </data>
   <data name="TbAetherExitDialMode" xml:space="preserve">
     <value>exit-node dialMode</value>
+  </data>
+  <data name="TbAetherExitTcpUserTimeout" xml:space="preserve">
+    <value>exit-node tcpUserTimeout</value>
   </data>
   <data name="TbLabelNumbered" xml:space="preserve">
     <value>{0} ({1})</value>
@@ -2573,5 +2582,59 @@ Təyin edildikdə sertifikat sabitlənəcək və "Təhlükəsiz olmayan əlaqəy
   </data>
   <data name="MsgXrayCopyInUse" xml:space="preserve">
     <value>Xray nüvəsi yenilənmədi: bir Xray hələ də {0} faylından işləyir, sürət və ya gecikmə testi kimi; o bitdikdən sonra yenidən yeniləyin</value>
+  </data>
+  <data name="menuDonate" xml:space="preserve">
+    <value>İanə et</value>
+  </data>
+  <data name="TbOk" xml:space="preserve">
+    <value>Oldu</value>
+  </data>
+  <data name="TbCurvePreferences" xml:space="preserve">
+    <value>Curve Preferences</value>
+  </data>
+  <data name="TbEnableSessionResumption" xml:space="preserve">
+    <value>Enable Session Resumption</value>
+  </data>
+  <data name="MsgCurvePreferencesNeedUnsafe" xml:space="preserve">
+    <value>curvePreferences yalnız unsafe barmaq izi ilə tətbiq olunur. unsafe seçin və ya curvePreferences-i təmizləyin.</value>
+  </data>
+  <data name="XdriveProvider" xml:space="preserve">
+    <value>Təyin olunmuş təchizatçı</value>
+  </data>
+  <data name="XdriveService" xml:space="preserve">
+    <value>Saxlama xidməti (service)</value>
+  </data>
+  <data name="XdriveRemoteFolder" xml:space="preserve">
+    <value>Uzaqdakı qovluq (remoteFolder)</value>
+  </data>
+  <data name="XdriveSecrets" xml:space="preserve">
+    <value>Giriş açarları (AK,SK / OAuth)</value>
+  </data>
+  <data name="XdriveS3Endpoint" xml:space="preserve">
+    <value>S3 son nöqtəsi (Endpoint)</value>
+  </data>
+  <data name="XdriveS3Region" xml:space="preserve">
+    <value>S3 regionu (Region)</value>
+  </data>
+  <data name="XdriveS3Bucket" xml:space="preserve">
+    <value>S3 səbəti (Bucket)</value>
+  </data>
+  <data name="XdriveS3PathStyle" xml:space="preserve">
+    <value>S3 ünvanlama rejimi (PathStyle)</value>
+  </data>
+  <data name="XdriveExtra" xml:space="preserve">
+    <value>XDRIVE əlavə parametrləri</value>
+  </data>
+  <data name="XdriveExtraTip" xml:space="preserve">
+    <value>Emal edilməmiş JSON, format: { Xdrive obyekti }</value>
+  </data>
+  <data name="TransportHeaderType6" xml:space="preserve">
+    <value>XDRIVE xidməti</value>
+  </data>
+  <data name="TransportPathTip6" xml:space="preserve">
+    <value>XDRIVE uzaqdakı qovluq</value>
+  </data>
+  <data name="FillCorrectFakeIPv4Range" xml:space="preserve">
+    <value>Ən azı iki ünvan olan düzgün IPv4 CIDR aralığı daxil edin, məsələn, 198.18.0.0/15.</value>
   </data>
 </root>

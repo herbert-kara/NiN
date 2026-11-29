@@ -418,7 +418,7 @@
     <value>Paramètres config</value>
   </data>
   <data name="menuPromotion" xml:space="preserve">
-    <value>Promotion</value>
+    <value>Canal Telegram</value>
   </data>
   <data name="menuReload" xml:space="preserve">
     <value>Redémarrer</value>
@@ -591,6 +591,12 @@
   <data name="TbDialMode" xml:space="preserve">
     <value>dialMode</value>
   </data>
+  <data name="TbTcpUserTimeout" xml:space="preserve">
+    <value>tcpUserTimeout</value>
+  </data>
+  <data name="TbTcpUserTimeoutHint" xml:space="preserve">
+    <value>Milliseconds (e.g., 10000). Empty = system default.</value>
+  </data>
   <data name="TbTargetStrategy" xml:space="preserve">
     <value>targetStrategy</value>
   </data>
@@ -749,9 +755,6 @@
   </data>
   <data name="TbSettingsSystemproxy" xml:space="preserve">
     <value>Paramètres du proxy système</value>
-  </data>
-  <data name="TbSettingsTrayMenuServersLimit" xml:space="preserve">
-    <value>Limite du nombre de configurations affichées dans le menu du plateau</value>
   </data>
   <data name="TbSettingsUdpEnabled" xml:space="preserve">
     <value>Activer l’UDP</value>
@@ -1079,6 +1082,9 @@
   </data>
   <data name="TbSettingsTunStack" xml:space="preserve">
     <value>Pile de protocoles</value>
+  </data>
+  <data name="TbSettingsTunDnsMode" xml:space="preserve">
+    <value>Mode DNS</value>
   </data>
   <data name="TbMtu" xml:space="preserve">
     <value>MTU</value>
@@ -2011,13 +2017,16 @@ The "Get Certificate" action may fail if a self-signed certificate is used or if
     <value>freedom (default)</value>
   </data>
   <data name="TbAetherExitNodeHint" xml:space="preserve">
-    <value>The core dials out through this profile's outbound, as through a hop of a proxy chain; finalMask and dialMode below are for freedom only</value>
+    <value>The core dials out through this profile's outbound, as through a hop of a proxy chain; finalMask, dialMode and tcpUserTimeout below are for freedom only</value>
   </data>
   <data name="TbAetherExitFinalMask" xml:space="preserve">
     <value>exit-node finalMask raw JSON, format: { FinalMaskObject }</value>
   </data>
   <data name="TbAetherExitDialMode" xml:space="preserve">
     <value>exit-node dialMode</value>
+  </data>
+  <data name="TbAetherExitTcpUserTimeout" xml:space="preserve">
+    <value>exit-node tcpUserTimeout</value>
   </data>
   <data name="TbLabelNumbered" xml:space="preserve">
     <value>{0} ({1})</value>
@@ -2438,5 +2447,59 @@ The "Get Certificate" action may fail if a self-signed certificate is used or if
   </data>
   <data name="MsgXrayCopyInUse" xml:space="preserve">
     <value>Xray-core was not updated: an Xray still runs from {0}, as a speed or latency test does; update again once it has ended</value>
+  </data>
+  <data name="menuDonate" xml:space="preserve">
+    <value>Faire un don</value>
+  </data>
+  <data name="TbOk" xml:space="preserve">
+    <value>OK</value>
+  </data>
+  <data name="TbCurvePreferences" xml:space="preserve">
+    <value>Curve Preferences</value>
+  </data>
+  <data name="TbEnableSessionResumption" xml:space="preserve">
+    <value>Enable Session Resumption</value>
+  </data>
+  <data name="MsgCurvePreferencesNeedUnsafe" xml:space="preserve">
+    <value>curvePreferences only apply with the unsafe fingerprint. Choose unsafe, or clear curvePreferences.</value>
+  </data>
+  <data name="XdriveProvider" xml:space="preserve">
+    <value>Fournisseur prédéfini</value>
+  </data>
+  <data name="XdriveService" xml:space="preserve">
+    <value>Service de stockage (service)</value>
+  </data>
+  <data name="XdriveRemoteFolder" xml:space="preserve">
+    <value>Dossier distant (remoteFolder)</value>
+  </data>
+  <data name="XdriveSecrets" xml:space="preserve">
+    <value>Clés d'accès (AK,SK / OAuth)</value>
+  </data>
+  <data name="XdriveS3Endpoint" xml:space="preserve">
+    <value>Point de terminaison S3 (Endpoint)</value>
+  </data>
+  <data name="XdriveS3Region" xml:space="preserve">
+    <value>Région S3 (Region)</value>
+  </data>
+  <data name="XdriveS3Bucket" xml:space="preserve">
+    <value>Bucket S3</value>
+  </data>
+  <data name="XdriveS3PathStyle" xml:space="preserve">
+    <value>Mode d'adressage S3 (PathStyle)</value>
+  </data>
+  <data name="XdriveExtra" xml:space="preserve">
+    <value>XDRIVE Extra</value>
+  </data>
+  <data name="XdriveExtraTip" xml:space="preserve">
+    <value>JSON brut, format : { XdriveObject }</value>
+  </data>
+  <data name="TransportHeaderType6" xml:space="preserve">
+    <value>Service XDRIVE</value>
+  </data>
+  <data name="TransportPathTip6" xml:space="preserve">
+    <value>Dossier distant XDRIVE</value>
+  </data>
+  <data name="FillCorrectFakeIPv4Range" xml:space="preserve">
+    <value>Veuillez saisir une plage CIDR IPv4 valide contenant au moins deux adresses, par exemple 198.18.0.0/15.</value>
   </data>
 </root>

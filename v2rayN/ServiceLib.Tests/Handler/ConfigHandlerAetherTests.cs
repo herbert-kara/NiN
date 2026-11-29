@@ -29,7 +29,7 @@ public class ConfigHandlerAetherTests
 
     private static async Task<List<ProfileItem>> Profiles(string subId)
     {
-        return await AppManager.Instance.ProfileItems(subId) ?? [];
+        return await ConfigDbQuery.ProfileItems(subId) ?? [];
     }
 
     private static async Task AssertStoredAsAether(ProfileItem profile)
@@ -46,7 +46,7 @@ public class ConfigHandlerAetherTests
         var config = Setup();
         var subId = NewSubId();
 
-        var count = await ConfigHandler.AddBatchServers(config, string.Join("\n", MasqueLink, ScanLink, HopsLink), subId, false);
+        var count = await ConfigDbHandler.AddBatchServers(string.Join("\n", MasqueLink, ScanLink, HopsLink), subId, false);
         var profiles = await Profiles(subId);
 
         await count.Should().BeEqualTo(3);
@@ -91,7 +91,7 @@ public class ConfigHandlerAetherTests
             OverridePort = 2408,
         });
 
-        var count = await ConfigHandler.AddBatchServers(config, Utils.Base64Encode(string.Join("\n", MasqueLink, ScanLink)), subId, true);
+        var count = await ConfigDbHandler.AddBatchServers(Utils.Base64Encode(string.Join("\n", MasqueLink, ScanLink)), subId, true);
         var profiles = await Profiles(subId);
 
         await count.Should().BeEqualTo(2);
@@ -123,6 +123,8 @@ public class ConfigHandlerAetherTests
         profile.Alpn = "h2";
         profile.Fingerprint = "chrome";
         profile.CipherSuites = "TLS_AES_128_GCM_SHA256";
+        profile.CurvePreferences = "X25519";
+        profile.EnableSessionResumption = true;
         profile.AllowInsecure = Global.StringTrue;
         profile.PublicKey = "public-key";
         profile.ShortId = "short-id";
@@ -135,14 +137,16 @@ public class ConfigHandlerAetherTests
         profile.VerifyPeerCertByName = "name.example";
         profile.MuxEnabled = true;
         profile.SetTransportExtra(new TransportExtraItem { Host = "host.example", Path = "/ws" });
-        // What it keeps beside its Aether settings: the exit-node's finalMask and dialMode, its outbound's targetStrategy.
+        // What it keeps beside its Aether settings: the exit-node's finalMask, dialMode and tcpUserTimeout, its outbound's
+        // targetStrategy.
         profile.Finalmask = """{"tcp":[]}""";
         profile.DialMode = "code-1";
+        profile.TcpUserTimeout = 10000;
         profile.TargetStrategy = "UseIPv4";
         var extra = profile.GetProtocolExtra();
 
-        await (await ConfigHandler.AddServer(config, profile)).Should().BeEqualTo(0);
-        var stored = (await AppManager.Instance.GetProfileItem(profile.IndexId))!;
+        await (await ConfigDbHandler.AddServer(profile)).Should().BeEqualTo(0);
+        var stored = (await ConfigDbQuery.GetProfileItem(profile.IndexId))!;
 
         await stored.Should().NotBeNull();
         await AssertStoredAsAether(stored);
@@ -151,6 +155,7 @@ public class ConfigHandlerAetherTests
         await (stored.GetProtocolExtra() == extra).Should().BeTrue();
         await stored.Finalmask.Should().BeEqualTo("""{"tcp":[]}""");
         await stored.DialMode.Should().BeEqualTo("code-1");
+        await stored.TcpUserTimeout.Should().BeEqualTo(10000);
         await stored.TargetStrategy.Should().BeEqualTo("UseIPv4");
         foreach (var (name, value) in new (string, string?)[]
                  {
@@ -161,6 +166,7 @@ public class ConfigHandlerAetherTests
                      (nameof(ProfileItem.Alpn), stored.Alpn),
                      (nameof(ProfileItem.Fingerprint), stored.Fingerprint),
                      (nameof(ProfileItem.CipherSuites), stored.CipherSuites),
+                     (nameof(ProfileItem.CurvePreferences), stored.CurvePreferences),
                      (nameof(ProfileItem.AllowInsecure), stored.AllowInsecure),
                      (nameof(ProfileItem.PublicKey), stored.PublicKey),
                      (nameof(ProfileItem.ShortId), stored.ShortId),
@@ -176,6 +182,7 @@ public class ConfigHandlerAetherTests
             await value.IsNullOrEmpty().Should().BeTrue().Because($"{name}: {value}");
         }
         await stored.MuxEnabled.Should().BeNull();
+        await stored.EnableSessionResumption.Should().BeFalse();
         await (stored.GetTransportExtra() == new TransportExtraItem()).Should().BeTrue();
 
         // An edit through the editor's path keeps the profile and takes its new settings.
@@ -184,9 +191,10 @@ public class ConfigHandlerAetherTests
         edited.Address = "162.159.192.1";
         edited.Port = 2408;
         edited.DialMode = string.Empty;
+        edited.TcpUserTimeout = null;
 
-        await (await ConfigHandler.AddServer(config, edited)).Should().BeEqualTo(0);
-        var stored2 = (await AppManager.Instance.GetProfileItem(profile.IndexId))!;
+        await (await ConfigDbHandler.AddServer(edited)).Should().BeEqualTo(0);
+        var stored2 = (await ConfigDbQuery.GetProfileItem(profile.IndexId))!;
 
         await AssertStoredAsAether(stored2);
         await stored2.Address.Should().BeEqualTo("162.159.192.1");
@@ -194,6 +202,7 @@ public class ConfigHandlerAetherTests
         await stored2.GetProtocolExtra().AetherProtocol.Should().BeEqualTo("wg");
         await stored2.GetProtocolExtra().AetherScanMode.Should().BeEqualTo("thorough");
         await stored2.DialMode.Should().BeEqualTo(string.Empty);
+        await stored2.TcpUserTimeout.Should().BeNull();
         await stored2.Finalmask.Should().BeEqualTo("""{"tcp":[]}""");
     }
 
@@ -221,8 +230,8 @@ public class ConfigHandlerAetherTests
         });
         var extra = profile.GetProtocolExtra();
 
-        await (await ConfigHandler.AddAetherServer(config, profile)).Should().BeEqualTo(0);
-        var stored = (await AppManager.Instance.GetProfileItem(profile.IndexId))!;
+        await (await ConfigDbHandler.AddAetherServer(profile)).Should().BeEqualTo(0);
+        var stored = (await ConfigDbQuery.GetProfileItem(profile.IndexId))!;
 
         await stored.Should().NotBeNull();
         await stored.Address.Should().BeEqualTo("not an address");
@@ -243,11 +252,12 @@ public class ConfigHandlerAetherTests
             // Each differs from it in one setting.
             "aether://162.159.198.1:443?protocol=masque&scan=thorough&ip=both#Scan%20mode",
             "aether://162.159.198.1:443?protocol=masque&scan=verified&ip=both&dialMode=code-1#Dial%20mode",
+            "aether://162.159.198.1:443?protocol=masque&scan=verified&ip=both&tut=10000#TCP%20user%20timeout",
             "aether://162.159.198.1:443?protocol=masque&scan=verified&ip=both&fm=%7B%22tcp%22%3A%5B%5D%7D#Final%20mask",
             "aether://162.159.198.1:443?protocol=masque&scan=verified&ip=both&tor=chain#Tor",
             "aether://162.159.198.2:443?protocol=masque&scan=verified&ip=both#Endpoint",
         ];
-        await ConfigHandler.AddBatchServers(config, string.Join("\n", links), subId, false);
+        await ConfigDbHandler.AddBatchServers(string.Join("\n", links), subId, false);
 
         // The same profile again, edited by hand: the columns an Aether profile does not use are cleared on the way in,
         // so it is a duplicate too.
@@ -257,22 +267,22 @@ public class ConfigHandlerAetherTests
         edited.Password = "secret";
         edited.StreamSecurity = Global.StreamSecurity;
         edited.Sni = "sni.example";
-        await (await ConfigHandler.AddAetherServer(config, edited)).Should().BeEqualTo(0);
+        await (await ConfigDbHandler.AddAetherServer(edited)).Should().BeEqualTo(0);
 
         // And with its outbound's targetStrategy chosen: another profile.
         var strategy = AetherFmt.Resolve(MasqueLink, out _)!;
         strategy.Remarks = "Target strategy";
         strategy.Subid = subId;
         strategy.TargetStrategy = "UseIPv4";
-        await (await ConfigHandler.AddAetherServer(config, strategy)).Should().BeEqualTo(0);
+        await (await ConfigDbHandler.AddAetherServer(strategy)).Should().BeEqualTo(0);
 
-        var (total, kept) = await ConfigHandler.DedupServerList(config, subId);
+        var (total, kept) = await ConfigDbHandler.DedupServerList(subId);
         var remarks = (await Profiles(subId)).Select(profile => profile.Remarks).ToList();
 
-        await total.Should().BeEqualTo(9);
-        await kept.Should().BeEqualTo(7);
+        await total.Should().BeEqualTo(10);
+        await kept.Should().BeEqualTo(8);
         await remarks.Count(name => name is "WARP MASQUE" or "Copy" or "Edited").Should().BeEqualTo(1).Because(string.Join(", ", remarks));
-        foreach (var name in new[] { "Scan mode", "Dial mode", "Final mask", "Tor", "Endpoint", "Target strategy" })
+        foreach (var name in new[] { "Scan mode", "Dial mode", "TCP user timeout", "Final mask", "Tor", "Endpoint", "Target strategy" })
         {
             await remarks.Contains(name).Should().BeTrue().Because(name);
         }
@@ -289,7 +299,7 @@ public class ConfigHandlerAetherTests
             new() { IndexId = $"scan-{Guid.NewGuid():N}", ConfigType = EConfigType.Aether, Port = 0 },
         ];
 
-        await (await ConfigHandler.SetDefaultServer(config, models)).Should().BeEqualTo(0);
+        await (await ConfigTextHandler.SetDefaultServer(models)).Should().BeEqualTo(0);
 
         await config.IndexId.Should().BeEqualTo(models[1].IndexId);
     }
@@ -302,11 +312,11 @@ public class ConfigHandlerAetherTests
         var config = Setup();
         var scan = AetherFmt.Resolve(ScanLink, out _)!;
         scan.Subid = NewSubId();
-        await (await ConfigHandler.AddAetherServer(config, scan)).Should().BeEqualTo(0);
+        await (await ConfigDbHandler.AddAetherServer(scan)).Should().BeEqualTo(0);
         config.IndexId = $"gone-{Guid.NewGuid():N}";
 
-        await (await ConfigHandler.SetDefaultServer(config, [])).Should().BeEqualTo(0);
-        var picked = await AppManager.Instance.GetProfileItem(config.IndexId);
+        await (await ConfigTextHandler.SetDefaultServer([])).Should().BeEqualTo(0);
+        var picked = await ConfigDbQuery.GetProfileItem(config.IndexId);
 
         await picked.Should().NotBeNull();
         await (picked!.Port > 0 || picked.ConfigType == EConfigType.Aether).Should().BeTrue().Because(picked.ConfigType.ToString());

@@ -359,16 +359,17 @@ public class AetherCoreManagerTests : IDisposable
     {
         var closing = new TcpListener(IPAddress.Loopback, 0);
         closing.Start();
+        using var stopping = new CancellationTokenSource();
         var serving = Task.Run(async () =>
         {
             try
             {
                 while (true)
                 {
-                    using var client = await closing.AcceptTcpClientAsync();
+                    using var client = await closing.AcceptTcpClientAsync(stopping.Token);
                 }
             }
-            catch (Exception ex) when (ex is SocketException or ObjectDisposedException)
+            catch (OperationCanceledException) when (stopping.IsCancellationRequested)
             {
             }
         });
@@ -378,8 +379,16 @@ public class AetherCoreManagerTests : IDisposable
         }
         finally
         {
-            closing.Stop();
-            await serving;
+            // Finish the accept loop before stopping the listener so it cannot accept after Stop.
+            stopping.Cancel();
+            try
+            {
+                await serving;
+            }
+            finally
+            {
+                closing.Stop();
+            }
         }
     }
 
@@ -400,16 +409,20 @@ public class AetherCoreManagerTests : IDisposable
     {
         var server = new TcpListener(IPAddress.Loopback, 0);
         server.Start();
+        using var stopping = new CancellationTokenSource();
         var serving = Task.Run(async () =>
         {
             try
             {
-                using var client = await server.AcceptTcpClientAsync();
+                using var client = await server.AcceptTcpClientAsync(stopping.Token);
                 var stream = client.GetStream();
                 await stream.ReadExactlyAsync(new byte[3]);
                 await stream.WriteAsync(reply);
                 // The connection stays open until the probe is done with it.
                 await stream.CopyToAsync(Stream.Null);
+            }
+            catch (OperationCanceledException) when (stopping.IsCancellationRequested)
+            {
             }
             catch (Exception ex) when (ex is IOException or SocketException or ObjectDisposedException)
             {
@@ -421,8 +434,17 @@ public class AetherCoreManagerTests : IDisposable
         }
         finally
         {
-            server.Stop();
-            await serving.WaitAsync(Soon);
+            // As in AListenerThatClosesEveryConnectionDoesNotCount: a server task the thread pool starts only after the
+            // probe gave up must not accept after Stop, so its accept is cancelled and awaited first.
+            stopping.Cancel();
+            try
+            {
+                await serving.WaitAsync(Soon);
+            }
+            finally
+            {
+                server.Stop();
+            }
         }
     }
 

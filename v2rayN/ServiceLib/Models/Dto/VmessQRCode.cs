@@ -3,7 +3,6 @@ namespace ServiceLib.Models.Dto;
 /// <summary>
 /// https://github.com/2dust/v2rayN/wiki/
 /// </summary>
-[Serializable]
 public class VmessQRCode
 {
     [JsonNumberHandling(JsonNumberHandling.AllowReadingFromString | JsonNumberHandling.WriteAsString)]
@@ -41,6 +40,11 @@ public class VmessQRCode
 
     public string cs { get; set; } = string.Empty;
 
+    // PattN: curvePreferences as the profile holds them, and enableSessionResumption, "1" when on
+    public string cp { get; set; } = string.Empty;
+
+    public string esr { get; set; } = string.Empty;
+
     public string insecure { get; set; } = string.Empty;
 
     public string vcn { get; set; } = string.Empty;
@@ -48,4 +52,7 @@ public class VmessQRCode
     public string pcs { get; set; } = string.Empty;
 
     public string dialMode { get; set; } = string.Empty;
+
+    // PattN: tcpUserTimeout in milliseconds, written where it counts (TcpUserTimeoutRule), blank otherwise
+    public string tut { get; set; } = string.Empty;
 }

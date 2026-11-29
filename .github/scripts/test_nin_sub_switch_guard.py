@@ -1,4 +1,4 @@
-﻿# -*- coding: utf-8 -*-
+# -*- coding: utf-8 -*-
 """Guard the subscription-switch re-entrancy fix.
 
 Symptom: with many subscription groups, clicking between them highlights a
@@ -17,6 +17,7 @@ abandons the older pass instead of letting both finish.
 """
 import pathlib
 import unittest
+from nin_src import handler_text
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 VM = ROOT / "v2rayN/ServiceLib/ViewModels/ProfilesViewModel.cs"
@@ -91,8 +92,8 @@ class NiNSubSwitchGuardTests(unittest.TestCase):
         # Switching to an empty sub used to run a whole-table lookup and pick any
         # server from ANY sub, silently moving the connection to a group the user
         # did not select.
-        ch = (ROOT / "v2rayN/ServiceLib/Handler/ConfigHandler.cs").read_text(encoding="utf-8-sig")
-        body = body_of(ch, "public static async Task<int> SetDefaultServer(Config")
+        ch = handler_text(ROOT)
+        body = body_of(ch, "public static async Task<int> SetDefaultServer(")
         # Upstream's product rule: with no profile in the shown list, a default is
         # still picked from the whole database (port or Aether). What the guard
         # must keep forbidding is the older shape that silently picked a server
@@ -169,7 +170,7 @@ class NiNSubSwitchGuardTests(unittest.TestCase):
         # Crash log: 'TextBlock' TargetType does not match type of element 'DataGridCell'.
         # A DataGridTextColumn.CellStyle is applied to the cell, never to the TextBlock;
         # putting a TextBlock style there threw on every style change and killed the app.
-        for view in (ROOT / "v2rayN/v2rayN/Views").glob("*.xaml"):
+        for view in (ROOT / "v2rayN/v2rayN.Windows/Views").glob("*.xaml"):
             src = view.read_text(encoding="utf-8-sig")
             self.assertNotRegex(src, r'\.CellStyle>\s*<Style\s+TargetType="TextBlock"',
                                 f"{view.name}: a TextBlock style belongs in ElementStyle, not CellStyle")

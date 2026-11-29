@@ -107,6 +107,18 @@ public partial class AddServerViewModel : MyReactiveObject, ICloseable
     public partial string MasqueHeaders { get; set; }
 
     [Reactive]
+    public partial string WarpPublicKey { get; set; }
+
+    [Reactive]
+    public partial string WarpPrivateKey { get; set; }
+
+    [Reactive]
+    public partial string WarpAddress { get; set; }
+
+    [Reactive]
+    public partial string Network { get; set; }
+
+    [Reactive]
     public partial string RawHeaderType { get; set; }
 
     [Reactive]
@@ -139,12 +151,47 @@ public partial class AddServerViewModel : MyReactiveObject, ICloseable
     [Reactive]
     public partial int? KcpMtu { get; set; }
 
-    // PattN: finalMask and cipherSuites as preset fields (design 3.3, PattNG PresetField): an arrow lists ready-made
-    // values by name, and the name of the one a field holds shows with it. ProfileItem raises no change notification,
-    // so a value a pick puts in would not reach the text box: the fields hold the text, and the save writes it back.
+    // PattN: finalMask, cipherSuites and dialMode as preset fields (design 3.3, PattNG PresetField): an arrow lists
+    // ready-made values by name, and the name of the one a field holds shows with it. ProfileItem raises no change
+    // notification, so a value a pick puts in would not reach the text box: the fields hold the text, and the save
+    // writes it back.
     public PresetFieldViewModel FinalmaskPreset { get; }
 
     public PresetFieldViewModel CipherSuitesPreset { get; }
+
+    public PresetFieldViewModel DialModePreset { get; }
+
+    // PattN: sockopt.tcpUserTimeout in milliseconds, after dialMode; blank for none. The editor shows it only where the
+    // outbound connects over TCP (TcpUserTimeoutRule), and keeps it, unused, elsewhere.
+    [Reactive]
+    public partial int? TcpUserTimeout { get; set; }
+
+    [Reactive]
+    public partial string XdriveProvider { get; set; }
+
+    [Reactive]
+    public partial string XdriveService { get; set; }
+
+    [Reactive]
+    public partial string XdriveRemoteFolder { get; set; }
+
+    [Reactive]
+    public partial string XdriveSecrets { get; set; }
+
+    [Reactive]
+    public partial string XdriveS3Endpoint { get; set; }
+
+    [Reactive]
+    public partial string XdriveS3Region { get; set; }
+
+    [Reactive]
+    public partial string XdriveS3Bucket { get; set; }
+
+    [Reactive]
+    public partial bool? XdriveS3PathStyle { get; set; }
+
+    [Reactive]
+    public partial string XdriveExtra { get; set; }
 
     public string TransportHeaderType
     {
@@ -154,6 +201,7 @@ public partial class AddServerViewModel : MyReactiveObject, ICloseable
             nameof(ETransport.kcp) => KcpHeaderType,
             nameof(ETransport.xhttp) => XhttpMode,
             nameof(ETransport.grpc) => GrpcMode,
+            nameof(ETransport.xdrive) => XdriveService,
             _ => string.Empty,
         };
         set
@@ -175,6 +223,10 @@ public partial class AddServerViewModel : MyReactiveObject, ICloseable
                 case nameof(ETransport.grpc):
                     GrpcMode = value;
                     break;
+
+                case nameof(ETransport.xdrive):
+                    XdriveService = value;
+                    break;
             }
             this.RaisePropertyChanged();
         }
@@ -189,6 +241,7 @@ public partial class AddServerViewModel : MyReactiveObject, ICloseable
             nameof(ETransport.httpupgrade) => Host,
             nameof(ETransport.xhttp) => Host,
             nameof(ETransport.grpc) => GrpcAuthority,
+            nameof(ETransport.xdrive) => XdriveS3Endpoint,
             _ => string.Empty,
         };
         set
@@ -205,6 +258,10 @@ public partial class AddServerViewModel : MyReactiveObject, ICloseable
                 case nameof(ETransport.grpc):
                     GrpcAuthority = value;
                     break;
+
+                case nameof(ETransport.xdrive):
+                    XdriveS3Endpoint = value;
+                    break;
             }
             this.RaisePropertyChanged();
         }
@@ -219,6 +276,7 @@ public partial class AddServerViewModel : MyReactiveObject, ICloseable
             nameof(ETransport.httpupgrade) => Path,
             nameof(ETransport.xhttp) => Path,
             nameof(ETransport.grpc) => GrpcServiceName,
+            nameof(ETransport.xdrive) => XdriveRemoteFolder,
             _ => string.Empty,
         };
         set
@@ -238,6 +296,10 @@ public partial class AddServerViewModel : MyReactiveObject, ICloseable
                 case nameof(ETransport.grpc):
                     GrpcServiceName = value;
                     break;
+
+                case nameof(ETransport.xdrive):
+                    XdriveRemoteFolder = value;
+                    break;
             }
             this.RaisePropertyChanged();
         }
@@ -245,14 +307,23 @@ public partial class AddServerViewModel : MyReactiveObject, ICloseable
 
     public string TransportExtraText
     {
-        get => SelectedSource.GetNetwork() == nameof(ETransport.xhttp)
-            ? XhttpExtra
-            : string.Empty;
+        get => SelectedSource.GetNetwork() switch
+        {
+            nameof(ETransport.xhttp) => XhttpExtra,
+            nameof(ETransport.xdrive) => XdriveExtra,
+            _ => string.Empty,
+        };
         set
         {
-            if (SelectedSource.GetNetwork() == nameof(ETransport.xhttp))
+            switch (SelectedSource.GetNetwork())
             {
-                XhttpExtra = value;
+                case nameof(ETransport.xhttp):
+                    XhttpExtra = value;
+                    break;
+
+                case nameof(ETransport.xdrive):
+                    XdriveExtra = value;
+                    break;
             }
             this.RaisePropertyChanged();
         }
@@ -264,7 +335,7 @@ public partial class AddServerViewModel : MyReactiveObject, ICloseable
 
     public AddServerViewModel(ProfileItem profileItem)
     {
-        _config = AppManager.Instance.Config;
+        _config = ConfigTextHandler.Config;
 
         FetchCertCmd = ReactiveCommand.CreateFromTask(async () =>
         {
@@ -284,9 +355,17 @@ public partial class AddServerViewModel : MyReactiveObject, ICloseable
         this.WhenAnyValue(x => x.CertSha)
             .Subscribe(_ => UpdateCertTip());
 
-        this.WhenAnyValue(x => x.SelectedSource.Network)
-            .Subscribe(_ =>
+        this.WhenAnyValue(x => x.Network)
+            .Subscribe(network =>
             {
+                if (SelectedSource != null && !network.IsNullOrEmpty())
+                {
+                    SelectedSource.Network = network;
+                }
+                if (network == nameof(ETransport.xdrive))
+                {
+                    MuxEnabled = true;
+                }
                 this.RaisePropertyChanged(nameof(TransportHeaderType));
                 this.RaisePropertyChanged(nameof(TransportHost));
                 this.RaisePropertyChanged(nameof(TransportPath));
@@ -295,6 +374,13 @@ public partial class AddServerViewModel : MyReactiveObject, ICloseable
 
         this.WhenAnyValue(x => x.Cert)
             .Subscribe(_ => UpdateCertSha());
+
+        this.WhenAnyValue(x => x.XdriveProvider)
+            .Where(p => p.IsNotEmpty())
+            .Subscribe(provider =>
+            {
+                ApplyXdriveProviderPreset(provider);
+            });
 
         if (profileItem.IndexId.IsNullOrEmpty())
         {
@@ -310,11 +396,14 @@ public partial class AddServerViewModel : MyReactiveObject, ICloseable
         AllowInsecure = SelectedSource?.GetAllowInsecure() == true;
         MuxEnabled = SelectedSource?.MuxEnabled == true;
         TargetStrategy = SelectedSource?.GetTargetStrategy() ?? Global.AsIs;
+        Network = SelectedSource?.Network ?? Global.DefaultNetwork;
         Cert = SelectedSource?.Cert ?? string.Empty;
         CertSha = SelectedSource?.CertSha ?? string.Empty;
         // PattN: the preset fields start with what the profile holds
         FinalmaskPreset = new PresetFieldViewModel(FieldPresets.FinalMask, SelectedSource?.Finalmask);
         CipherSuitesPreset = new PresetFieldViewModel(FieldPresets.CipherSuites, SelectedSource?.CipherSuites);
+        DialModePreset = new PresetFieldViewModel(FieldPresets.DialMode, SelectedSource?.DialMode);
+        TcpUserTimeout = SelectedSource?.TcpUserTimeout is > 0 ? SelectedSource.TcpUserTimeout : null;
 
         var protocolExtra = SelectedSource?.GetProtocolExtra() ?? new();
         var transport = SelectedSource?.GetTransportExtra() ?? new();
@@ -344,6 +433,9 @@ public partial class AddServerViewModel : MyReactiveObject, ICloseable
         GeckoMaxPacketSize = protocolExtra.GeckoMaxPacketSize.ToInt();
         MasquePath = protocolExtra.MasquePath ?? string.Empty;
         MasqueHeaders = protocolExtra.MasqueHeaders ?? string.Empty;
+        WarpPublicKey = protocolExtra.WarpPublicKey ?? string.Empty;
+        WarpPrivateKey = protocolExtra.WarpPrivateKey ?? string.Empty;
+        WarpAddress = protocolExtra.WarpAddress ?? string.Empty;
 
         RawHeaderType = transport.RawHeaderType ?? Global.None;
         Host = transport.Host ?? string.Empty;
@@ -356,6 +448,48 @@ public partial class AddServerViewModel : MyReactiveObject, ICloseable
         KcpHeaderType = transport.KcpHeaderType.IsNullOrEmpty() ? Global.None : transport.KcpHeaderType;
         KcpSeed = transport.KcpSeed ?? string.Empty;
         KcpMtu = transport.KcpMtu;
+        XdriveService = transport.XdriveService.IsNullOrEmpty() ? (Global.XdriveServices.FirstOrDefault() ?? "google-drive") : transport.XdriveService;
+        XdriveRemoteFolder = transport.XdriveRemoteFolder ?? string.Empty;
+        XdriveSecrets = transport.XdriveSecrets ?? string.Empty;
+        XdriveS3Endpoint = transport.XdriveS3Endpoint ?? string.Empty;
+        XdriveS3Region = transport.XdriveS3Region ?? string.Empty;
+        XdriveS3Bucket = transport.XdriveS3Bucket ?? string.Empty;
+        XdriveS3PathStyle = transport.XdriveS3PathStyle;
+        XdriveExtra = transport.XdriveExtra ?? string.Empty;
+
+        if (transport.XdriveService == "google-drive")
+        {
+            XdriveProvider = "Google Drive";
+        }
+        else if (transport.XdriveS3Endpoint?.Contains("r2.cloudflarestorage.com") == true)
+        {
+            XdriveProvider = "Cloudflare R2";
+        }
+        else if (transport.XdriveS3Endpoint?.Contains("amazonaws.com") == true)
+        {
+            XdriveProvider = "AWS S3 (Global)";
+        }
+        else if (transport.XdriveS3Endpoint?.Contains("yandexcloud.net") == true)
+        {
+            XdriveProvider = "Yandex Cloud S3";
+        }
+        else if (transport.XdriveS3Endpoint?.Contains("arvanstorage.ir") == true)
+        {
+            XdriveProvider = "ArvanCloud S3";
+        }
+        else if (SelectedSource.Remarks?.Contains("Cloudflare", StringComparison.OrdinalIgnoreCase) == true
+                 || (transport.XdriveS3PathStyle == true && transport.XdriveS3Region == "auto"))
+        {
+            XdriveProvider = "Cloudflare R2";
+        }
+        else if (transport.XdriveService == "s3" || transport.XdriveS3Endpoint.IsNotEmpty())
+        {
+            XdriveProvider = "Custom S3";
+        }
+        else
+        {
+            XdriveProvider = "Cloudflare R2";
+        }
     }
 
     private async Task SaveServerAsync()
@@ -363,6 +497,8 @@ public partial class AddServerViewModel : MyReactiveObject, ICloseable
         // PattN: what the preset fields hold, first, as the checks below read it; a blank field is the default, none
         SelectedSource.Finalmask = string.IsNullOrWhiteSpace(FinalmaskPreset.Text) ? string.Empty : FinalmaskPreset.Text;
         SelectedSource.CipherSuites = string.IsNullOrWhiteSpace(CipherSuitesPreset.Text) ? string.Empty : CipherSuitesPreset.Text;
+        SelectedSource.DialMode = string.IsNullOrWhiteSpace(DialModePreset.Text) ? string.Empty : DialModePreset.Text;
+        SelectedSource.TcpUserTimeout = TcpUserTimeout > 0 ? TcpUserTimeout : null;
 
         if (SelectedSource.Remarks.IsNullOrEmpty())
         {
@@ -395,7 +531,7 @@ public partial class AddServerViewModel : MyReactiveObject, ICloseable
                 return;
             }
         }
-        if (SelectedSource.ConfigType is not EConfigType.SOCKS and not EConfigType.HTTP)
+        if (SelectedSource.ConfigType is not EConfigType.SOCKS and not EConfigType.HTTP and not EConfigType.MASQUE)
         {
             if (SelectedSource.Password.IsNullOrEmpty())
             {
@@ -426,14 +562,15 @@ public partial class AddServerViewModel : MyReactiveObject, ICloseable
             return;
         }
         // PattN: TLS settings the Xray-core fork would not apply, or with which it would not connect (PattNG TlsSettingsCheck);
-        // the cipherSuites rule only for a profile Xray runs (X1): the core chosen here, or the one the settings give its type,
-        // as AppManager.GetCoreType finds it
+        // the cipherSuites and curvePreferences rules only for a profile Xray runs (X1): the core chosen here, or the one the
+        // settings give its type, as AppManager.GetCoreType finds it
         var runCore = CoreType.IsNullOrEmpty()
             ? _config.CoreTypeItem?.FirstOrDefault(it => it.ConfigType == SelectedSource.ConfigType)?.CoreType ?? ECoreType.Xray
             : Enum.Parse<ECoreType>(CoreType);
         var tlsError = TlsSettingsCheck.Validate(SelectedSource, _config.CoreBasicItem.DefFingerprint, runCore) switch
         {
             ETlsSettingsError.CipherSuitesNeedUnsafe => ResUI.MsgCipherSuitesNeedUnsafe,
+            ETlsSettingsError.CurvePreferencesNeedUnsafe => ResUI.MsgCurvePreferencesNeedUnsafe,
             ETlsSettingsError.WebsocketAlpnNotHttp1 => ResUI.MsgWebsocketAlpnHttp1Only,
             _ => null,
         };
@@ -449,10 +586,11 @@ public partial class AddServerViewModel : MyReactiveObject, ICloseable
         SelectedSource.TargetStrategy = SelectedSource.GetTargetStrategy() ?? string.Empty;
         SelectedSource.Cert = Cert.IsNullOrEmpty() ? string.Empty : Cert;
         SelectedSource.CertSha = CertSha.IsNullOrEmpty() ? string.Empty : CertSha;
-        if (!Global.Networks.Contains(SelectedSource.Network))
+        if (!Global.Networks.Contains(Network))
         {
-            SelectedSource.Network = Global.DefaultNetwork;
+            Network = Global.DefaultNetwork;
         }
+        SelectedSource.Network = Network;
 
         var transport = new TransportExtraItem
         {
@@ -467,6 +605,14 @@ public partial class AddServerViewModel : MyReactiveObject, ICloseable
             KcpHeaderType = KcpHeaderType.NullIfEmpty(),
             KcpSeed = KcpSeed.NullIfEmpty(),
             KcpMtu = KcpMtu > 0 ? KcpMtu : null,
+            XdriveService = XdriveService.NullIfEmpty(),
+            XdriveRemoteFolder = XdriveRemoteFolder.NullIfEmpty(),
+            XdriveSecrets = XdriveSecrets.NullIfEmpty(),
+            XdriveS3Endpoint = XdriveS3Endpoint.NullIfEmpty(),
+            XdriveS3Region = XdriveS3Region.NullIfEmpty(),
+            XdriveS3Bucket = XdriveS3Bucket.NullIfEmpty(),
+            XdriveS3PathStyle = XdriveS3PathStyle,
+            XdriveExtra = XdriveExtra.NullIfEmpty(),
         };
 
         SelectedSource.SetProtocolExtra(SelectedSource.GetProtocolExtra() with
@@ -497,10 +643,13 @@ public partial class AddServerViewModel : MyReactiveObject, ICloseable
             GeckoMaxPacketSize = GeckoMaxPacketSize > 0 ? GeckoMaxPacketSize.ToString() : null,
             MasquePath = MasquePath.NullIfEmpty(),
             MasqueHeaders = MasqueHeaders.NullIfEmpty(),
+            WarpPublicKey = WarpPublicKey.NullIfEmpty(),
+            WarpPrivateKey = WarpPrivateKey.NullIfEmpty(),
+            WarpAddress = WarpAddress.NullIfEmpty(),
         });
         SelectedSource.SetTransportExtra(transport);
 
-        if (await ConfigHandler.AddServer(_config, SelectedSource) == 0)
+        if (await ConfigDbHandler.AddServer(SelectedSource) == 0)
         {
             NoticeManager.Instance.Enqueue(ResUI.OperationSuccess);
             RequestClose?.Invoke(this, EventArgs.Empty);
@@ -516,6 +665,81 @@ public partial class AddServerViewModel : MyReactiveObject, ICloseable
         CertTip = errorMessage.IsNullOrEmpty()
             ? ((Cert.IsNullOrEmpty() && CertSha.IsNullOrEmpty()) ? ResUI.CertNotSet : ResUI.CertSet)
             : errorMessage;
+    }
+
+    private void ApplyXdriveProviderPreset(string provider)
+    {
+        switch (provider)
+        {
+            case "Cloudflare R2":
+                XdriveService = "s3";
+                if (XdriveS3Region.IsNullOrEmpty())
+                {
+                    XdriveS3Region = "auto";
+                }
+
+                XdriveS3PathStyle = true;
+                break;
+
+            case "Google Drive":
+                XdriveService = "google-drive";
+                SelectedSource.StreamSecurity = Global.StreamSecurity;
+                if (SelectedSource.Sni.IsNullOrEmpty())
+                {
+                    SelectedSource.Sni = "www.google.com";
+                }
+
+                if (SelectedSource.Alpn.IsNullOrEmpty())
+                {
+                    SelectedSource.Alpn = "h2";
+                }
+
+                if (SelectedSource.Address.IsNullOrEmpty())
+                {
+                    SelectedSource.Address = "www.google.com";
+                }
+
+                if (SelectedSource.Port <= 0)
+                {
+                    SelectedSource.Port = 443;
+                }
+
+                break;
+
+            case "AWS S3 (Global)":
+                XdriveService = "s3";
+                if (XdriveS3Region.IsNullOrEmpty())
+                {
+                    XdriveS3Region = "ap-northeast-1";
+                }
+
+                XdriveS3PathStyle = false;
+                break;
+
+            case "Yandex Cloud S3":
+                XdriveService = "s3";
+                if (XdriveS3Region.IsNullOrEmpty())
+                {
+                    XdriveS3Region = "ru-central1";
+                }
+
+                XdriveS3PathStyle = true;
+                break;
+
+            case "ArvanCloud S3":
+                XdriveService = "s3";
+                if (XdriveS3Region.IsNullOrEmpty())
+                {
+                    XdriveS3Region = "ir-tbz-sh1";
+                }
+
+                XdriveS3PathStyle = true;
+                break;
+
+            case "Custom S3":
+                XdriveService = "s3";
+                break;
+        }
     }
 
     private void UpdateCertSha()
@@ -606,6 +830,7 @@ public partial class AddServerViewModel : MyReactiveObject, ICloseable
             nameof(ETransport.httpupgrade) => Host,
             nameof(ETransport.xhttp) => Host,
             nameof(ETransport.grpc) => GrpcAuthority,
+            nameof(ETransport.xdrive) => XdriveS3Endpoint,
             _ => string.Empty,
         };
     }

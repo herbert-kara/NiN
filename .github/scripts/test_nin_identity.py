@@ -13,7 +13,7 @@ COLORS = [(51, 153, 204), (147, 51, 234), (220, 38, 38), (22, 128, 61)]
 class NiNIdentityTests(unittest.TestCase):
     def test_display_brand_preserves_update_identity(self):
         self.assertTrue('AppName = "NiN"' in (ROOT / 'v2rayN/ServiceLib/Global.cs').read_text(encoding='utf-8-sig'))
-        for project in ['v2rayN/v2rayN/v2rayN.csproj', 'v2rayN/v2rayN.Desktop/v2rayN.Desktop.csproj']:
+        for project in ['v2rayN/v2rayN.Windows/v2rayN.Windows.csproj', 'v2rayN/v2rayN.Desktop/v2rayN.Desktop.csproj']:
             text = (ROOT / project).read_text(encoding='utf-8-sig')
             self.assertTrue('<Product>NiN</Product>' in text)
             self.assertTrue('<AssemblyName>NiN</AssemblyName>' in text)
@@ -48,7 +48,7 @@ class NiNIdentityTests(unittest.TestCase):
 
     @unittest.skipIf(Image is None, "Pillow not installed")
     def test_tray_colors_visible_at_all_icon_sizes(self):
-        for folder in ['v2rayN/v2rayN/Resources', 'v2rayN/v2rayN.Desktop/Assets']:
+        for folder in ['v2rayN/v2rayN.Windows/Resources', 'v2rayN/v2rayN.Desktop/Assets']:
             for number, rgb in enumerate(COLORS, 1):
                 with Image.open(ROOT / folder / f'NotifyIcon{number}.ico') as icon:
                     for size in sorted(icon.ico.sizes()):

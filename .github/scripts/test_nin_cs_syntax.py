@@ -62,8 +62,8 @@ class CsSyntaxCheckTest(unittest.TestCase):
             nin_cs_syntax.check(self.root)
 
     def test_char_literals_are_not_treated_as_delimiters(self):
-        # ConfigHandler.cs really contains: if (trimmed[0] is '{' or '[')
-        p = self.root / "v2rayN/ServiceLib/Handler/ConfigHandler.cs"
+        # ConfigDbHandler.cs really contains: if (trimmed[0] is '{' or '[')
+        p = self.root / "v2rayN/ServiceLib/Handler/Data/ConfigDbHandler.cs"
         text = p.read_text(encoding="utf-8-sig")
         p.write_text(text + "\n// probe: var c = '{'; var d = '['; var e = '\\'';\n",
                      encoding="utf-8-sig")

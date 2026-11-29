@@ -13,8 +13,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 SOURCES = [
     "v2rayN/ServiceLib/ViewModels/ProfilesViewModel.cs",
-    "v2rayN/v2rayN/Views/ProfilesView.xaml",
-    "v2rayN/v2rayN/Views/ProfilesView.xaml.cs",
+    "v2rayN/v2rayN.Windows/Views/ProfilesView.xaml",
+    "v2rayN/v2rayN.Windows/Views/ProfilesView.xaml.cs",
     "v2rayN/ServiceLib/Resx/ResUI.resx",
     "v2rayN/ServiceLib/Resx/ResUI.Designer.cs",
 ]

@@ -19,8 +19,8 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-WPF_XAML = ROOT / "v2rayN/v2rayN/Views/ProfilesView.xaml"
-WPF_CODE = ROOT / "v2rayN/v2rayN/Views/ProfilesView.xaml.cs"
+WPF_XAML = ROOT / "v2rayN/v2rayN.Windows/Views/ProfilesView.xaml"
+WPF_CODE = ROOT / "v2rayN/v2rayN.Windows/Views/ProfilesView.xaml.cs"
 AVALONIA_XAML = ROOT / "v2rayN/v2rayN.Desktop/Views/ProfilesView.axaml"
 VM = ROOT / "v2rayN/ServiceLib/ViewModels/ProfilesViewModel.cs"
 

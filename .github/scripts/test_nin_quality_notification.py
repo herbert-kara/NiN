@@ -18,7 +18,7 @@ import unittest
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 MODEL = ROOT / "v2rayN/ServiceLib/Models/Dto/ProfileItemModel.cs"
-XAML = ROOT / "v2rayN/v2rayN/Views/ProfilesView.xaml"
+XAML = ROOT / "v2rayN/v2rayN.Windows/Views/ProfilesView.xaml"
 SERVICE = ROOT / "v2rayN/ServiceLib/Services/SpeedtestService.cs"
 
 

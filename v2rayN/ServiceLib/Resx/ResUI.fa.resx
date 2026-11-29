@@ -418,7 +418,7 @@
     <value>تنظیمات پارامتر</value>
   </data>
   <data name="menuPromotion" xml:space="preserve">
-    <value>ترفیع</value>
+    <value>کانال تلگرام</value>
   </data>
   <data name="menuReload" xml:space="preserve">
     <value>بارگذاری مجدد</value>
@@ -591,6 +591,12 @@
   <data name="TbDialMode" xml:space="preserve">
     <value>dialMode</value>
   </data>
+  <data name="TbTcpUserTimeout" xml:space="preserve">
+    <value>tcpUserTimeout</value>
+  </data>
+  <data name="TbTcpUserTimeoutHint" xml:space="preserve">
+    <value>میلی‌ثانیه (مثلا 10000). خالی = پیش‌فرض سیستم.</value>
+  </data>
   <data name="TbTargetStrategy" xml:space="preserve">
     <value>targetStrategy</value>
   </data>
@@ -752,9 +758,6 @@
   </data>
   <data name="TbSettingsSystemproxy" xml:space="preserve">
     <value>تنظیمات پراکسی سیستم</value>
-  </data>
-  <data name="TbSettingsTrayMenuServersLimit" xml:space="preserve">
-    <value>محدودیت نمایش سرورهای منوی سینی کلیک راست</value>
   </data>
   <data name="TbSettingsUdpEnabled" xml:space="preserve">
     <value>فعال سازی UDP</value>
@@ -1085,6 +1088,9 @@
   </data>
   <data name="TbSettingsTunStack" xml:space="preserve">
     <value>پشته شبکه</value>
+  </data>
+  <data name="TbSettingsTunDnsMode" xml:space="preserve">
+    <value>حالت DNS</value>
   </data>
   <data name="TbMtu" xml:space="preserve">
     <value>MTU</value>
@@ -2020,13 +2026,16 @@ The "Get Certificate" action may fail if a self-signed certificate is used or if
     <value>freedom (پیش‌فرض)</value>
   </data>
   <data name="TbAetherExitNodeHint" xml:space="preserve">
-    <value>هسته از راه خروجی این پروفایل به بیرون وصل می‌شود، مانند گامی از زنجیرهٔ پروکسی؛ finalMask و dialMode پایین فقط برای freedom است</value>
+    <value>هسته از راه خروجی این پروفایل به بیرون وصل می‌شود، مانند گامی از زنجیرهٔ پروکسی؛ finalMask، dialMode و tcpUserTimeout پایین فقط برای freedom است</value>
   </data>
   <data name="TbAetherExitFinalMask" xml:space="preserve">
     <value>JSON خام finalMask برای exit-node، قالب: { FinalMaskObject }</value>
   </data>
   <data name="TbAetherExitDialMode" xml:space="preserve">
     <value>exit-node dialMode</value>
+  </data>
+  <data name="TbAetherExitTcpUserTimeout" xml:space="preserve">
+    <value>exit-node tcpUserTimeout</value>
   </data>
   <data name="TbLabelNumbered" xml:space="preserve">
     <value>{0} ({1})</value>
@@ -2447,5 +2456,59 @@ The "Get Certificate" action may fail if a self-signed certificate is used or if
   </data>
   <data name="MsgXrayCopyInUse" xml:space="preserve">
     <value>هسته Xray به‌روز نشد: یک Xray هنوز از {0} اجرا می‌شود، مثل یک تست سرعت یا تأخیر؛ پس از پایان آن دوباره به‌روز کنید</value>
+  </data>
+  <data name="menuDonate" xml:space="preserve">
+    <value>حمایت مالی</value>
+  </data>
+  <data name="TbOk" xml:space="preserve">
+    <value>تایید</value>
+  </data>
+  <data name="TbCurvePreferences" xml:space="preserve">
+    <value>Curve Preferences</value>
+  </data>
+  <data name="TbEnableSessionResumption" xml:space="preserve">
+    <value>Enable Session Resumption</value>
+  </data>
+  <data name="MsgCurvePreferencesNeedUnsafe" xml:space="preserve">
+    <value>curvePreferences فقط با fingerprint از نوع unsafe اعمال می‌شود. unsafe را انتخاب کنید یا curvePreferences را خالی کنید.</value>
+  </data>
+  <data name="XdriveProvider" xml:space="preserve">
+    <value>ارائه‌دهنده پیش‌فرض</value>
+  </data>
+  <data name="XdriveService" xml:space="preserve">
+    <value>سرویس ذخیره‌سازی (service)</value>
+  </data>
+  <data name="XdriveRemoteFolder" xml:space="preserve">
+    <value>پوشه ریموت (remoteFolder)</value>
+  </data>
+  <data name="XdriveSecrets" xml:space="preserve">
+    <value>کلیدهای دسترسی (AK,SK / OAuth)</value>
+  </data>
+  <data name="XdriveS3Endpoint" xml:space="preserve">
+    <value>آدرس اندپوینت S3</value>
+  </data>
+  <data name="XdriveS3Region" xml:space="preserve">
+    <value>منطقه S3 (region)</value>
+  </data>
+  <data name="XdriveS3Bucket" xml:space="preserve">
+    <value>باکت S3 (bucket)</value>
+  </data>
+  <data name="XdriveS3PathStyle" xml:space="preserve">
+    <value>آدرس‌دهی مستقیم S3 (PathStyle)</value>
+  </data>
+  <data name="XdriveExtra" xml:space="preserve">
+    <value>تنظیمات پیشرفته XDRIVE</value>
+  </data>
+  <data name="XdriveExtraTip" xml:space="preserve">
+    <value>فرمت JSON خام: { XdriveObject }</value>
+  </data>
+  <data name="TransportHeaderType6" xml:space="preserve">
+    <value>سرویس XDRIVE</value>
+  </data>
+  <data name="TransportPathTip6" xml:space="preserve">
+    <value>پوشه ریموت XDRIVE</value>
+  </data>
+  <data name="FillCorrectFakeIPv4Range" xml:space="preserve">
+    <value>لطفاً یک محدوده CIDR معتبر IPv4 با حداقل دو آدرس وارد کنید، برای مثال 198.18.0.0/15.</value>
   </data>
 </root>

@@ -58,7 +58,7 @@ public partial class CoreConfigV2rayService
                 // The freedom exit-node resolves with Xray's DNS under the TUN (ForceIP): with the direct DNS servers, as
                 // the session's protected names are, rather than the system resolver, whose queries enter the TUN and may
                 // reach a remote DNS through the very core that is starting (critique 19).
-                _coreConfig.dns = BuildAetherExitDns();
+                _coreConfig.dns = (JsonObject)JsonUtils.SerializeToNode(BuildAetherExitDns());
             }
             // Bound to the uplink while a TUN runs, it looks every name up by its own DNS, which leaves by the uplink (D2-3).
             LookUpNamesByUplink();
@@ -134,8 +134,8 @@ public partial class CoreConfigV2rayService
     /// The exit-node of a core that dials out through <paramref name="exit" /> (PattNG toOutboundAetherExit), tagged
     /// exit-node: the outbound of the profile its node names, built as a proxy chain builds a hop and passing every name
     /// on as it is, whatever its profile sets, since a name Xray looked up for it would be asked of the DNS that reaches
-    /// out through the core itself, which is not up yet when it needs the name; or else a freedom one with the finalMask
-    /// and the dialMode of <paramref name="exit" />, set as an ordinary profile sets them on its own outbound, and, under
+    /// out through the core itself, which is not up yet when it needs the name; or else a freedom one with the finalMask,
+    /// the dialMode and the tcpUserTimeout of <paramref name="exit" />, set as an ordinary profile sets them on its own outbound, and, under
     /// the TUN, resolving names with Xray's DNS, as the direct outbound does. Null, with the localized
     /// <paramref name="failure" />, when the node gives none: no profile has the name any more, several have it, or the
     /// one that has it gives no outbound or an unusable ECH outbound; the core would reach the internet without it.
@@ -170,6 +170,12 @@ public partial class CoreConfigV2rayService
             freedom.streamSettings ??= new();
             freedom.streamSettings.sockopt ??= new();
             freedom.streamSettings.sockopt.dialMode = exit.DialMode;
+        }
+        if (exit.TcpUserTimeout is > 0)
+        {
+            freedom.streamSettings ??= new();
+            freedom.streamSettings.sockopt ??= new();
+            freedom.streamSettings.sockopt.tcpUserTimeout = exit.TcpUserTimeout;
         }
         if (context.IsTunEnabled)
         {
@@ -788,7 +794,7 @@ public partial class CoreConfigV2rayService
         var localPort = _config.Inbound?.FirstOrDefault(inbound => inbound.Protocol == nameof(EInboundProtocol.socks))?.LocalPort ?? 10808;
         var pacPort = localPort + (int)EInboundProtocol.pac;
         var app = AppManager.Instance;
-        return app.Config == null ? [pacPort] : [app.StatePort, app.StatePort2, pacPort];
+        return !ConfigState.Instance.IsInitialized ? [pacPort] : [app.StatePort, app.StatePort2, pacPort];
     }
 
     /// <summary>
@@ -811,19 +817,22 @@ public partial class CoreConfigV2rayService
             .Where(host => host != "localhost" && Utils.IsDomain(host))
             .Select(host => $"full:{host}")
             .ToList();
-        var options = new JsonSerializerOptions { DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull };
-        var servers = new List<object>();
+        var servers = new List<JsonNode>();
         if (serverDomains.Count > 0)
         {
-            foreach (var address in bootstrap)
+            for (var i = 0; i < bootstrap.Count; i++)
             {
-                var server = DnsServer(address);
+                var server = DnsServer(bootstrap[i]);
                 server.domains = serverDomains;
-                server.finalQuery = true;
-                servers.Add(JsonUtils.SerializeToNode(server, options)!);
+                // The last ends the query, as in the session's DNS: every bootstrap server is asked in turn, none after them.
+                if (i == bootstrap.Count - 1)
+                {
+                    server.finalQuery = true;
+                }
+                servers.Add(JsonUtils.SerializeToNode(server)!);
             }
         }
-        servers.AddRange(direct.Select(address => (object)JsonUtils.SerializeToNode(DnsServer(address), options)!));
+        servers.AddRange(direct.Select(address => JsonUtils.SerializeToNode(DnsServer(address))!));
         return new Dns4Ray { servers = servers };
 
         // The addresses of text, the system's resolver as "localhost"; with byUplinkInstead, the system's resolver gives
@@ -879,7 +888,7 @@ public partial class CoreConfigV2rayService
         }
         var dns = BuildAetherExitDns(byUplink: true);
         dns.tag = UplinkDnsTag;
-        _coreConfig.dns = dns;
+        _coreConfig.dns = (JsonObject)JsonUtils.SerializeToNode(dns);
         _coreConfig.outbounds ??= [];
         var direct = _coreConfig.outbounds.FirstOrDefault(outbound => outbound is { protocol: "freedom", tag: Global.DirectTag });
         if (direct == null)

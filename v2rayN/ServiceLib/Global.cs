@@ -16,6 +16,20 @@ public class Global
     public const string PsiphonServersStampFileName = "psiphon_servers.stamp";
 
     public const string PromotionUrl = @"aHR0cHM6Ly90Lm1lL3BhdHRfY2hhbm5lbF94";
+
+    // PattN: the wallets the Donate window lists, network and address; an address is copied exactly as written here
+    public static readonly IReadOnlyList<(string Network, string Address)> DonationWallets =
+    [
+        ("USDT (BEP20)", "0x76a768B53Ca77B43086946315f0BDF21156bF424"),
+        ("USDT (TRC20)", "TU5gKvKqcXPn8itp1DouBCwcqGHMemBm8o"),
+        ("TON (TON)", "UQAc-mZB3y7uxWHKiMmq0ORZEYgycWDWZ4V1k73HsXvTJx-i"),
+        ("BTC (BTC)", "bc1q8cptsn497hlfay6ypaaladldlrjalvx2ah233g"),
+    ];
+
+    // PattN: the author's ID the Donate window shows below the wallets, a link to the author's Telegram
+    public const string AuthorId = "@patterniha";
+    public const string AuthorTelegramUrl = "https://t.me/patterniha";
+
     public const string ConfigFileName = "guiNConfig.json";
     public const string CoreConfigFileName = "config.json";
     public const string CorePreConfigFileName = "configPre.json";
@@ -49,11 +63,13 @@ public class Global
     public const string SingboxFakeIPFilterFileName = NamespaceSample + "singbox_fakeip_filter";
     public const string ChromeRootCertFileName = NamespaceSample + "chrome_roots_pem";
     public const string MozillaRootCertFileName = NamespaceSample + "mozilla_roots_pem";
+    public const string TaskXmlTemplateFileName = NamespaceSample + "TaskXmlTemplate";
 
     public const string ChromeRootProvider = "chrome";
     public const string MozillaRootProvider = "mozilla";
 
     public const string DefaultSecurity = "auto";
+    public const string BindInterfaceAuto = "AUTO";
     public const string DefaultNetwork = "raw";
     public const string RawHeaderHttp = "http";
     public const string None = "none";
@@ -77,9 +93,10 @@ public class Global
     public const string HttpsProtocol = "https://";
     public const string SocksProtocol = "socks://";
     public const string Socks5Protocol = "socks5://";
-    // Outline "dynamic access key": fetched over https, resolves to an ss:// profile
-    public const string SsConfProtocol = "ssconf://";
     public const string InnerUriProtocol = "v2rayn://";
+    // NiN: the ssconf:// links of a subscription keep their own scheme; the resolver turns them into a real config
+    public const string SsConfProtocol = "ssconf://";
+
     public const string AsIs = "AsIs";
     public const string IPIfNonMatch = "IPIfNonMatch";
     public const string IPOnDemand = "IPOnDemand";
@@ -124,9 +141,6 @@ public class Global
     public const string SingboxLocalDNSTag = "local-local";
     public const string SingboxHostsDNSTag = "hosts-dns";
     public const string SingboxFakeDNSTag = "fake-dns";
-    // PattN: sing-box's fake IP ranges are XTLS/Xray-core's default fake DNS pools (features/dns/fakedns.go)
-    public const string SingboxFakeIPv4Range = "198.18.0.0/15";
-    public const string SingboxFakeIPv6Range = "2001:2::/48";
     public const string SingboxSrsDownloadHttpClientTag = "srs-download-http-client";
 
     public const int Hysteria2DefaultHopInt = 30;
@@ -361,7 +375,8 @@ public class Global
         "kcp",
         "grpc",
         "ws",
-        "httpupgrade"
+        "httpupgrade",
+        "xdrive"
     ];
 
     public static readonly List<string> KcpHeaderTypes =
@@ -503,6 +518,14 @@ public class Global
               ]
             }
             """.ReplaceLineEndings("\n")),
+        ("merge",
+            """
+            {
+              "tcp": [
+                {"type": "merge", "settings": {"times": 100, "delayMs": 30, "maxBytes": 16384}}
+              ]
+            }
+            """.ReplaceLineEndings("\n")),
     ];
 
     // PattN: the lists the cipherSuites field offers (PattNG arrays.xml cipher_suites_preset_names/values): the name the
@@ -513,6 +536,13 @@ public class Global
             "TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384:TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384:TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256:TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256:TLS_ECDHE_ECDSA_WITH_CHACHA20_POLY1305_SHA256:TLS_ECDHE_RSA_WITH_CHACHA20_POLY1305_SHA256:TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA:TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA:TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA256:TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA256"),
         ("real-firefox-cipherSuites",
             "TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256:TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256:TLS_ECDHE_ECDSA_WITH_CHACHA20_POLY1305_SHA256:TLS_ECDHE_RSA_WITH_CHACHA20_POLY1305_SHA256:TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384:TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384:TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA:TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA:TLS_RSA_WITH_AES_128_GCM_SHA256:TLS_RSA_WITH_AES_256_GCM_SHA384:TLS_RSA_WITH_AES_128_CBC_SHA:TLS_RSA_WITH_AES_256_CBC_SHA"),
+    ];
+
+    // PattN: the dialModes the dialMode fields offer (PattNG arrays.xml dial_mode_preset_names/values): the name the
+    // list shows, and the dialMode a pick puts in the field, as Xray reads it.
+    public static readonly List<(string Name, string Value)> DialModePresets =
+    [
+        ("oob", "oob.0"),
     ];
 
     // PattN: the resolvers and the domains the ECH fields of the Aether editor and the WARP keys window offer (PattNG
@@ -562,6 +592,18 @@ public class Global
         "packet-up",
         "stream-up",
         "stream-one"
+    ];
+
+    public static readonly List<string> XdriveServices = ["google-drive", "s3", "local"];
+
+    public static readonly List<string> XdriveProviders =
+    [
+        "Cloudflare R2",
+        "Google Drive",
+        "AWS S3 (Global)",
+        "Yandex Cloud S3",
+        "ArvanCloud S3",
+        "Custom S3"
     ];
 
     public static readonly List<string> DomainStrategy =
@@ -615,6 +657,8 @@ public class Global
         "https://doh.dns.sb/dns-query",
         "https://doh.opendns.com/dns-query",
         "https://common.dot.dns.yandex.net/dns-query",
+        "https://1.1.1.1/dns-query",
+        "https://1.1.1.1/dns-query,https://8.8.8.8/dns-query",
         "8.8.8.8",
         "1.1.1.1",
         "185.222.222.222",
@@ -628,6 +672,20 @@ public class Global
         "119.29.29.29",
         "223.5.5.5",
         "localhost"
+    ];
+
+    public static readonly List<string> DomainDNS4PreResolveAddress =
+    [
+        "",
+        "https://doh.pub/dns-query",
+        "https://dns.alidns.com/dns-query",
+        "119.29.29.29",
+        "223.5.5.5",
+        "localhost",
+        "https://cloudflare-dns.com/dns-query",
+        "https://dns.google/dns-query",
+        "8.8.8.8",
+        "1.1.1.1",
     ];
 
     public static readonly List<LanguageOption> LanguageOptions =
@@ -659,6 +717,31 @@ public class Global
         ""
     ];
 
+    // PattN: the curvePreferences the TLS settings offer (PattNG arrays.xml curve_preferences), as a profile and a share
+    // link (cp) hold them, the names joined by ',': none, which leaves the core its own, first
+    public static readonly List<string> CurvePreferences =
+    [
+        "",
+        "X25519MLKEM768",
+        "X25519",
+        "X25519MLKEM768,X25519",
+    ];
+
+    // PattN: the name sing-box's curve_preferences takes for each curve name the profile can hold (Xray's, as its
+    // transport/internet/tls ParseCurveName reads them, and sing-box's own), both read whatever the case; sing-box knows
+    // no other curve, and refuses the whole config for a name it does not know
+    public static readonly Dictionary<string, string> SingboxCurveNames = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ["X25519MLKEM768"] = "X25519MLKEM768",
+        ["X25519"] = "X25519",
+        ["CurveP256"] = "P256",
+        ["P256"] = "P256",
+        ["CurveP384"] = "P384",
+        ["P384"] = "P384",
+        ["CurveP521"] = "P521",
+        ["P521"] = "P521",
+    };
+
     public static readonly List<string> LogLevels =
     [
         "debug",
@@ -681,7 +764,8 @@ public class Global
         "tun",
         "socks",
         "socks2",
-        "socks3"
+        "socks3",
+        "dns-module"
     ];
 
     public static readonly List<string> RuleProtocols =
@@ -722,6 +806,16 @@ public class Global
         "gvisor",
         "system",
         "mixed"
+    ];
+
+    public const string TunDnsModeDefault = "Default";
+
+    public static readonly List<string> TunDnsModes =
+    [
+        TunDnsModeDefault,
+        "disabled",
+        "native",
+        "hijack"
     ];
 
     public static readonly List<string> PresetMsgFilters =
@@ -815,9 +909,9 @@ public class Global
     [
         @"https://api.ip.sb/geoip",
         @"https://api-ipv4.ip.sb/geoip",
+        @"https://api-ipv6.ip.sb/geoip",
         @"https://api.ipapi.is",
-        @"https://ipwho.is/",
-        @"https://api.ipgeolocation.io/ipgeo",
+        @"https://api.internetdata.io/myip",
         @""
     ];
 
@@ -887,6 +981,20 @@ public class Global
         "unreachable",
         "drop",
         "reply",
+    ];
+
+    public static readonly List<string> FakeIPRanges =
+    [
+        "198.18.0.0/15",
+        "11.0.0.0/8",
+    ];
+
+    // PattN: Xray-core's default IPv6 fake DNS pool (features/dns/fakedns.go, since XTLS/Xray-core#6815) first, as the
+    // default
+    public static readonly List<string> FakeIPv6Ranges =
+    [
+        "2001:2::/48",
+        "fc00::/18",
     ];
 
     public static readonly List<string> RootCertProviders =

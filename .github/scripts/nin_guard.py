@@ -18,13 +18,13 @@ def check():
         'v2rayN/ServiceLib/Common/NiNRelease.cs': ['SelectTag', r'-nin\.(?<rev>\d{1,6})'],
         'v2rayN/ServiceLib/ViewModels/ProfilesViewModel.cs': ['ServerCountryService.Instance.ResolveAsync', 'ServerFlaggedService.Instance.ResolveAsync', 'LookupServerFlagsAsync'],
         'v2rayN/ServiceLib/Models/Dto/ProfileItemModel.cs': ['ServerCountryCode', 'CountryCode'],
-        'v2rayN/v2rayN/Views/ProfilesView.xaml': ['<base:MyDGCountryColumn', 'btnRefreshServerFlags'],
-        'v2rayN/v2rayN/Base/MyDGCountryColumn.cs': ['CountryCode'],
+        'v2rayN/v2rayN.Windows/Views/ProfilesView.xaml': ['<base:MyDGCountryColumn', 'btnRefreshServerFlags'],
+        'v2rayN/v2rayN.Windows/Base/MyDGCountryColumn.cs': ['CountryCode'],
         'v2rayN/v2rayN.Desktop/Views/ProfilesView.axaml': ['CountryFlagConverter', 'FlagStatusConverter'],
         'v2rayN/ServiceLib/Services/ServerFlaggedService.cs': ['proxycheck.io', 'EFlagStatus.Flagged', 'forceRefresh'],
         'v2rayN/ServiceLib/Services/ServerCountryService.cs': ['forceRefresh'],
-        'v2rayN/v2rayN/Base/MyDGFlagColumn.cs': ['FlagStatus'],
-        'v2rayN/v2rayN/v2rayN.csproj': ['<AssemblyName>NiN</AssemblyName>'],
+        'v2rayN/v2rayN.Windows/Base/MyDGFlagColumn.cs': ['FlagStatus'],
+        'v2rayN/v2rayN.Windows/v2rayN.Windows.csproj': ['<AssemblyName>NiN</AssemblyName>'],
         'v2rayN/v2rayN.Desktop/v2rayN.Desktop.csproj': ['<AssemblyName>NiN</AssemblyName>'],
     }
     for file, needles in required.items():

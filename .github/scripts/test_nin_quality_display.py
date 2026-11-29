@@ -13,7 +13,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 SPEEDTEST = ROOT / "v2rayN/ServiceLib/Services/SpeedtestService.cs"
 MODEL = ROOT / "v2rayN/ServiceLib/Models/Dto/ProfileItemModel.cs"
-WPF = ROOT / "v2rayN/v2rayN/Views/ProfilesView.xaml"
+WPF = ROOT / "v2rayN/v2rayN.Windows/Views/ProfilesView.xaml"
 AVLN = ROOT / "v2rayN/v2rayN.Desktop/Views/ProfilesView.axaml"
 
 

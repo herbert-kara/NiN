@@ -79,7 +79,7 @@ public partial class AddServerAetherViewModel : MyReactiveObject, ICloseable
 
     public AddServerAetherViewModel(ProfileItem profileItem, IAetherEditorSource? source)
     {
-        _config = AppManager.Instance.Config;
+        _config = ConfigTextHandler.Config;
         _source = source ?? new AetherEditorSource(_config);
         _item = profileItem;
         _initial = JsonUtils.DeepCopy(profileItem) ?? new ProfileItem();
@@ -109,6 +109,7 @@ public partial class AddServerAetherViewModel : MyReactiveObject, ICloseable
         EchDomain = KotlinText.NullIfBlank(extra.AetherEchDomain) ?? AetherArguments.DefaultEchDomain;
         Dns = extra.AetherDns ?? string.Empty;
         ExitLoc = extra.AetherExitLoc ?? string.Empty;
+        TcpUserTimeout = _initial.TcpUserTimeout is > 0 ? _initial.TcpUserTimeout : null;
         PsiphonIndex = IndexIn(AetherPsiphon.All, AetherPsiphon.FromString(extra.AetherPsiphon));
         PsiphonModeIndex = IndexIn(AetherPsiphonMode.All, AetherPsiphonMode.FromString(extra.AetherPsiphonMode));
         PsiphonCdnIps = extra.AetherPsiphonCdnIps ?? string.Empty;
@@ -120,13 +121,13 @@ public partial class AddServerAetherViewModel : MyReactiveObject, ICloseable
         TorBridgesIndex = IndexIn(AetherTorBridges.All, AetherTorBridges.FromString(extra.AetherTorBridges));
         TorBridgeLines = extra.AetherTorBridgeLines ?? string.Empty;
         TorRelaysIndex = IndexIn(AetherTorRelays.All, AetherTorRelays.FromString(extra.AetherTorRelays));
-        DialMode = _initial.DialMode ?? string.Empty;
         // The targetStrategy chosen; blank while the profile follows its default, which the list shows.
         TargetStrategy = _initial.TargetStrategy ?? string.Empty;
         Command = extra.AetherCommand ?? string.Empty;
 
         ExitNode = new ExitNodeFieldViewModel(extra.AetherExitNode);
         FinalMask = new PresetFieldViewModel(FieldPresets.FinalMask, _initial.Finalmask);
+        DialMode = new PresetFieldViewModel(FieldPresets.DialMode, _initial.DialMode);
         Log = new AetherLogViewModel(ResUI.TbAetherLogEmpty);
         var chosenSets = AetherPsiphonCdnSet.Parse(PsiphonCdnSets).ToHashSet();
         var setLabels = AetherLabels.PsiphonCdnSets;
@@ -195,7 +196,9 @@ public partial class AddServerAetherViewModel : MyReactiveObject, ICloseable
     /// <summary>The finalMask of the freedom exit-node, a preset field (design 3.3).</summary>
     public PresetFieldViewModel FinalMask { get; }
 
-    [Reactive] public partial string DialMode { get; set; }
+    /// <summary>The dialMode of the freedom exit-node, a preset field (design 3.3).</summary>
+    public PresetFieldViewModel DialMode { get; }
+
     [Reactive] public partial int PsiphonIndex { get; set; }
     [Reactive] public partial int PsiphonModeIndex { get; set; }
     [Reactive] public partial string PsiphonCdnIps { get; set; }
@@ -230,6 +233,12 @@ public partial class AddServerAetherViewModel : MyReactiveObject, ICloseable
     [Reactive] public partial bool OtherSettingsExpanded { get; set; }
     [Reactive] public partial string Dns { get; set; }
     [Reactive] public partial string ExitLoc { get; set; }
+
+    /// <summary>
+    /// The tcpUserTimeout of the freedom exit-node, in milliseconds; blank for none. It counts only where the core
+    /// connects out over TCP, see <see cref="ShowTcpUserTimeout" />.
+    /// </summary>
+    [Reactive] public partial int? TcpUserTimeout { get; set; }
 
     /// <summary>The targetStrategy chosen; blank while the profile follows its default, see <see cref="DefaultTargetStrategy" />.</summary>
     [Reactive] public partial string TargetStrategy { get; set; }
@@ -281,6 +290,12 @@ public partial class AddServerAetherViewModel : MyReactiveObject, ICloseable
 
     /// <summary>Obfuscation shapes the UDP of WireGuard and HTTP/3 alone; MASQUE over HTTP/2, chosen or forced by a carrier around the tunnel, takes none.</summary>
     [Reactive] public partial bool ShowObfuscation { get; set; }
+
+    /// <summary>
+    /// The tcpUserTimeout counts only where the core connects out over TCP (AetherCore.ConnectsOverTcp): Tor or Psiphon
+    /// alone or around the tunnel, or MASQUE over HTTP/2; not WireGuard, WARP-in-WARP or MASQUE over HTTP/3.
+    /// </summary>
+    [Reactive] public partial bool ShowTcpUserTimeout { get; set; }
 
     [Reactive] public partial bool PsiphonOn { get; set; }
     [Reactive] public partial bool ShowPsiphonUnavailable { get; set; }
@@ -444,7 +459,8 @@ public partial class AddServerAetherViewModel : MyReactiveObject, ICloseable
         profile.Address = Address;
         profile.Port = PortOf(Port);
         profile.Finalmask = KotlinText.IsBlank(FinalMask.Text) ? string.Empty : FinalMask.Text;
-        profile.DialMode = KotlinText.IsBlank(DialMode) ? string.Empty : DialMode;
+        profile.DialMode = KotlinText.IsBlank(DialMode.Text) ? string.Empty : DialMode.Text;
+        profile.TcpUserTimeout = TcpUserTimeout > 0 ? TcpUserTimeout : null;
         // Set below, against the default of the profile as built here.
         profile.TargetStrategy = string.Empty;
         profile.SetProtocolExtra(profile.GetProtocolExtra() with
@@ -1008,11 +1024,11 @@ public partial class AddServerAetherViewModel : MyReactiveObject, ICloseable
         return name is nameof(Remarks) or nameof(ProtocolIndex) or nameof(TransportIndex) or nameof(MasqueSni)
             or nameof(Fragment) or nameof(FragmentSize) or nameof(FragmentDelay) or nameof(Ech) or nameof(EchDns)
             or nameof(EchDomain) or nameof(ScanModeIndex) or nameof(ObfuscationIndex) or nameof(FingerprintIndex)
-            or nameof(DialMode) or nameof(PsiphonIndex) or nameof(PsiphonModeIndex) or nameof(PsiphonCdnIps)
+            or nameof(PsiphonIndex) or nameof(PsiphonModeIndex) or nameof(PsiphonCdnIps)
             or nameof(PsiphonCdnSni) or nameof(PsiphonCdnSets) or nameof(PsiphonRegion) or nameof(PsiphonBundledList)
             or nameof(TorIndex) or nameof(TorBridgesIndex) or nameof(TorRelaysIndex) or nameof(TorBridgeLines)
             or nameof(WiwOuter) or nameof(WiwInner) or nameof(Address) or nameof(Port) or nameof(IpVersionIndex)
-            or nameof(Dns) or nameof(ExitLoc) or nameof(TargetStrategy) or nameof(Command);
+            or nameof(Dns) or nameof(ExitLoc) or nameof(TcpUserTimeout) or nameof(TargetStrategy) or nameof(Command);
     }
 
     /// <summary>Recomputes what the fields decide: which are shown, which enabled, the command the settings build.</summary>
@@ -1063,11 +1079,13 @@ public partial class AddServerAetherViewModel : MyReactiveObject, ICloseable
             CanClearPsiphon = CoreAvailable && !IsScanning && SessionProtocol == null;
 
             var settings = ToProfileItem();
+            // As the profile would be saved, the command written by hand included, which runs in place of the settings.
+            ShowTcpUserTimeout = AetherCore.ConnectsOverTcp(settings);
             settings.SetProtocolExtra(settings.GetProtocolExtra() with { AetherCommand = null });
             BuiltCommand = AetherCore.Of(settings, ListenPort).Command;
             CommandIsCustom = !KotlinText.IsBlank(Command) && KotlinText.Trim(Command) != BuiltCommand;
             DefaultTargetStrategy = AetherOutbound.DefaultTargetStrategy(DefaultsProfile());
-            HasOtherSettings = !KotlinText.IsBlank(Dns) || !KotlinText.IsBlank(ExitLoc)
+            HasOtherSettings = !KotlinText.IsBlank(Dns) || !KotlinText.IsBlank(ExitLoc) || TcpUserTimeout > 0
                 || (!KotlinText.IsBlank(TargetStrategy) && TargetStrategy != DefaultTargetStrategy);
             PsiphonCdnSetsSummary = CdnSetsSummary();
         }

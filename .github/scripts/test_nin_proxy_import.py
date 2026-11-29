@@ -9,10 +9,10 @@ opaque files.
 import re
 import unittest
 from pathlib import Path
+from nin_src import handler_text
 
 REPO = Path(__file__).resolve().parents[2]
 CONVERTER = REPO / "v2rayN/ServiceLib/Handler/Fmt/ProxyOutboundFmt.cs"
-IMPORTER = REPO / "v2rayN/ServiceLib/Handler/ConfigHandler.cs"
 
 
 def read(path):
@@ -22,7 +22,7 @@ def read(path):
 class ProxyOutboundImportTests(unittest.TestCase):
     def setUp(self):
         self.converter = read(CONVERTER)
-        self.importer = read(IMPORTER)
+        self.importer = handler_text(REPO)
 
     def test_converter_skips_the_clients_own_outbounds(self):
         """freedom/blackhole/dns belong to the provider's client, not to a node."""
@@ -187,24 +187,23 @@ class NiNImportReachabilityTests(unittest.TestCase):
     anywhere earlier silently never reaches ProxyOutboundFmt. Pin the ordering.
     """
 
-    CONFIG_HANDLER = REPO / "v2rayN/ServiceLib/Handler/ConfigHandler.cs"
 
     def test_custom_path_runs_after_the_line_parsers(self):
-        src = self.CONFIG_HANDLER.read_text(encoding="utf-8-sig")
-        i_common = src.index("AddBatchServersCommon(config, strData, subid, isSub)")
-        i_custom = src.index("AddBatchServers4Custom(config, strData, subid, isSub)")
+        src = handler_text(REPO)
+        i_common = src.index("AddBatchServersCommon(strData, subid, isSub)")
+        i_custom = src.index("AddBatchServers4Custom(strData, subid, isSub)")
         self.assertLess(i_common, i_custom,
                         "the structured resolver must stay reachable from the cascade")
 
     def test_resolver_is_wired_before_the_custom_fallbacks(self):
-        src = self.CONFIG_HANDLER.read_text(encoding="utf-8-sig")
+        src = handler_text(REPO)
         i_new = src.index("ProxyOutboundFmt.Resolve(strData, subRemarks)")
         i_v2ray = src.index("V2rayFmt.ResolveToCustom(strData, subRemarks)")
         self.assertLess(i_new, i_v2ray,
                         "ProxyOutboundFmt must win over the Custom fallbacks")
 
     def test_resolver_takes_precedence_over_the_generic_fallback(self):
-        src = self.CONFIG_HANDLER.read_text(encoding="utf-8-sig")
+        src = handler_text(REPO)
         i_new = src.index("ProxyOutboundFmt.Resolve(strData, subRemarks)")
         i_fallback = src.index("ResolveToCustomOutbound(strData, subRemarks)")
         self.assertLess(i_new, i_fallback,

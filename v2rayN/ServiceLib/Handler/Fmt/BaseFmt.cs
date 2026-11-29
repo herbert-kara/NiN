@@ -6,25 +6,16 @@ public class BaseFmt
 
     // PattN: JSON options such as echOutbound travel in share links on one line and are stored
     // indented, as fm is; text that is not JSON is kept as it is
-    private static readonly JsonSerializerOptions ShareJsonOptions = new()
-    {
-        WriteIndented = false,
-        DefaultIgnoreCondition = JsonIgnoreCondition.Never,
-        Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping
-    };
-
-    private static readonly JsonSerializerOptions StoredJsonOptions = new(ShareJsonOptions) { WriteIndented = true };
-
     protected static string ToShareJson(string json)
     {
         var node = JsonUtils.ParseJson(json);
-        return node != null ? JsonUtils.Serialize(node, ShareJsonOptions) : json;
+        return node != null ? JsonUtils.Serialize(node, indented: false, nullValue: true) : json;
     }
 
     protected static string FromShareJson(string json)
     {
         var node = JsonUtils.ParseJson(json);
-        return node != null ? JsonUtils.Serialize(node, StoredJsonOptions) : json;
+        return node != null ? JsonUtils.Serialize(node, indented: true, nullValue: true) : json;
     }
 
     protected static string GetIpv6(string address)
@@ -90,6 +81,15 @@ public class BaseFmt
             {
                 dicQuery.Add("cs", Utils.UrlEncode(item.CipherSuites));
             }
+            // PattN: curvePreferences (cp), as the profile holds them, and enableSessionResumption (esr) when on
+            if (item.CurvePreferences.IsNotEmpty())
+            {
+                dicQuery.Add("cp", Utils.UrlEncode(item.CurvePreferences));
+            }
+            if (item.EnableSessionResumption)
+            {
+                dicQuery.Add("esr", "1");
+            }
         }
         if (item.EchConfigList.IsNotEmpty())
         {
@@ -111,12 +111,7 @@ public class BaseFmt
         {
             var node = JsonUtils.ParseJson(item.Finalmask);
             var finalmask = node != null
-                ? JsonUtils.Serialize(node, new JsonSerializerOptions
-                {
-                    WriteIndented = false,
-                    DefaultIgnoreCondition = JsonIgnoreCondition.Never,
-                    Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping
-                })
+                ? JsonUtils.Serialize(node, indented: false, nullValue: true)
                 : item.Finalmask;
             dicQuery.Add("fm", Utils.UrlEncode(finalmask));
         }
@@ -124,6 +119,11 @@ public class BaseFmt
         if (item.DialMode.IsNotEmpty())
         {
             dicQuery.Add("dialMode", Utils.UrlEncode(item.DialMode));
+        }
+        // PattN: tcpUserTimeout (tut), only where the outbound connects over TCP (TcpUserTimeoutRule)
+        if (TcpUserTimeoutRule.ValueOf(item) is { } tcpUserTimeout)
+        {
+            dicQuery.Add("tut", tcpUserTimeout.ToString());
         }
 
         var network = item.GetNetwork();
@@ -190,12 +190,7 @@ public class BaseFmt
                 {
                     var node = JsonUtils.ParseJson(transport.XhttpExtra);
                     var extra = node != null
-                        ? JsonUtils.Serialize(node, new JsonSerializerOptions
-                        {
-                            WriteIndented = false,
-                            DefaultIgnoreCondition = JsonIgnoreCondition.Never,
-                            Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping
-                        })
+                        ? JsonUtils.Serialize(node, indented: false, nullValue: true)
                         : transport.XhttpExtra;
                     dicQuery.Add("extra", UrlEncodeSafe(extra));
                 }
@@ -242,6 +237,8 @@ public class BaseFmt
         item.Sni = GetQueryValue(query, "sni");
         item.Alpn = GetQueryDecoded(query, "alpn");
         item.CipherSuites = GetQueryDecoded(query, "cs");
+        item.CurvePreferences = GetQueryDecoded(query, "cp");
+        item.EnableSessionResumption = GetQueryValue(query, "esr") == "1";
         item.Fingerprint = GetQueryDecoded(query, "fp");
         item.PublicKey = GetQueryDecoded(query, "pbk");
         item.ShortId = GetQueryDecoded(query, "sid");
@@ -253,18 +250,14 @@ public class BaseFmt
         item.VerifyPeerCertByName = GetQueryDecoded(query, "vcn");
         item.CertSha = GetQueryDecoded(query, "pcs");
         item.DialMode = GetQueryDecoded(query, "dialMode");
+        item.TcpUserTimeout = TcpUserTimeoutRule.Parse(GetQueryValue(query, "tut"));
 
         var finalmaskDecoded = GetQueryDecoded(query, "fm");
         if (finalmaskDecoded.IsNotEmpty())
         {
             var node = JsonUtils.ParseJson(finalmaskDecoded);
             item.Finalmask = node != null
-                ? JsonUtils.Serialize(node, new JsonSerializerOptions
-                {
-                    WriteIndented = true,
-                    DefaultIgnoreCondition = JsonIgnoreCondition.Never,
-                    Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping
-                })
+                ? JsonUtils.Serialize(node, indented: true, nullValue: true)
                 : finalmaskDecoded;
         }
         else
@@ -322,12 +315,7 @@ public class BaseFmt
                     var node = JsonUtils.ParseJson(xhttpExtra);
                     if (node != null)
                     {
-                        xhttpExtra = JsonUtils.Serialize(node, new JsonSerializerOptions
-                        {
-                            WriteIndented = true,
-                            DefaultIgnoreCondition = JsonIgnoreCondition.Never,
-                            Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping
-                        });
+                        xhttpExtra = JsonUtils.Serialize(node, indented: true, nullValue: true);
                     }
                 }
 

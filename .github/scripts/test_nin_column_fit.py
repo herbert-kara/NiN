@@ -14,7 +14,7 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-VIEW = ROOT / "v2rayN/v2rayN/Views/ProfilesView.xaml.cs"
+VIEW = ROOT / "v2rayN/v2rayN.Windows/Views/ProfilesView.xaml.cs"
 FIT = ROOT / "v2rayN/ServiceLib/Common/ColumnWidthFit.cs"
 
 

@@ -418,7 +418,7 @@
     <value>Opció beállítás</value>
   </data>
   <data name="menuPromotion" xml:space="preserve">
-    <value>Promóció</value>
+    <value>Telegram-csatorna</value>
   </data>
   <data name="menuReload" xml:space="preserve">
     <value>Újratöltés</value>
@@ -591,6 +591,12 @@
   <data name="TbDialMode" xml:space="preserve">
     <value>dialMode</value>
   </data>
+  <data name="TbTcpUserTimeout" xml:space="preserve">
+    <value>tcpUserTimeout</value>
+  </data>
+  <data name="TbTcpUserTimeoutHint" xml:space="preserve">
+    <value>Milliseconds (e.g., 10000). Empty = system default.</value>
+  </data>
   <data name="TbTargetStrategy" xml:space="preserve">
     <value>targetStrategy</value>
   </data>
@@ -749,9 +755,6 @@
   </data>
   <data name="TbSettingsSystemproxy" xml:space="preserve">
     <value>Rendszerproxy beállítások</value>
-  </data>
-  <data name="TbSettingsTrayMenuServersLimit" xml:space="preserve">
-    <value>Tálca jobb egérgombos menü konfigurációk megjelenítési limitje</value>
   </data>
   <data name="TbSettingsUdpEnabled" xml:space="preserve">
     <value>UDP engedélyezése</value>
@@ -1082,6 +1085,9 @@
   </data>
   <data name="TbSettingsTunStack" xml:space="preserve">
     <value>Hálózati verem</value>
+  </data>
+  <data name="TbSettingsTunDnsMode" xml:space="preserve">
+    <value>DNS-mód</value>
   </data>
   <data name="TbMtu" xml:space="preserve">
     <value>MTU</value>
@@ -2014,13 +2020,16 @@ The "Get Certificate" action may fail if a self-signed certificate is used or if
     <value>freedom (default)</value>
   </data>
   <data name="TbAetherExitNodeHint" xml:space="preserve">
-    <value>The core dials out through this profile's outbound, as through a hop of a proxy chain; finalMask and dialMode below are for freedom only</value>
+    <value>The core dials out through this profile's outbound, as through a hop of a proxy chain; finalMask, dialMode and tcpUserTimeout below are for freedom only</value>
   </data>
   <data name="TbAetherExitFinalMask" xml:space="preserve">
     <value>exit-node finalMask raw JSON, format: { FinalMaskObject }</value>
   </data>
   <data name="TbAetherExitDialMode" xml:space="preserve">
     <value>exit-node dialMode</value>
+  </data>
+  <data name="TbAetherExitTcpUserTimeout" xml:space="preserve">
+    <value>exit-node tcpUserTimeout</value>
   </data>
   <data name="TbLabelNumbered" xml:space="preserve">
     <value>{0} ({1})</value>
@@ -2441,5 +2450,59 @@ The "Get Certificate" action may fail if a self-signed certificate is used or if
   </data>
   <data name="MsgXrayCopyInUse" xml:space="preserve">
     <value>Xray-core was not updated: an Xray still runs from {0}, as a speed or latency test does; update again once it has ended</value>
+  </data>
+  <data name="menuDonate" xml:space="preserve">
+    <value>Adományozás</value>
+  </data>
+  <data name="TbOk" xml:space="preserve">
+    <value>OK</value>
+  </data>
+  <data name="TbCurvePreferences" xml:space="preserve">
+    <value>Curve Preferences</value>
+  </data>
+  <data name="TbEnableSessionResumption" xml:space="preserve">
+    <value>Enable Session Resumption</value>
+  </data>
+  <data name="MsgCurvePreferencesNeedUnsafe" xml:space="preserve">
+    <value>curvePreferences only apply with the unsafe fingerprint. Choose unsafe, or clear curvePreferences.</value>
+  </data>
+  <data name="XdriveProvider" xml:space="preserve">
+    <value>Előre beállított szolgáltató</value>
+  </data>
+  <data name="XdriveService" xml:space="preserve">
+    <value>Tárhelyszolgáltatás (service)</value>
+  </data>
+  <data name="XdriveRemoteFolder" xml:space="preserve">
+    <value>Távoli mappa (remoteFolder)</value>
+  </data>
+  <data name="XdriveSecrets" xml:space="preserve">
+    <value>Hozzáférési kulcsok (AK,SK / OAuth)</value>
+  </data>
+  <data name="XdriveS3Endpoint" xml:space="preserve">
+    <value>S3 végpont (Endpoint)</value>
+  </data>
+  <data name="XdriveS3Region" xml:space="preserve">
+    <value>S3 régió (Region)</value>
+  </data>
+  <data name="XdriveS3Bucket" xml:space="preserve">
+    <value>S3 tárhely (Bucket)</value>
+  </data>
+  <data name="XdriveS3PathStyle" xml:space="preserve">
+    <value>S3 elérési út stílus (PathStyle)</value>
+  </data>
+  <data name="XdriveExtra" xml:space="preserve">
+    <value>XDRIVE Extra</value>
+  </data>
+  <data name="XdriveExtraTip" xml:space="preserve">
+    <value>Raw JSON, formátum: { XdriveObject }</value>
+  </data>
+  <data name="TransportHeaderType6" xml:space="preserve">
+    <value>XDRIVE szolgáltatás</value>
+  </data>
+  <data name="TransportPathTip6" xml:space="preserve">
+    <value>XDRIVE távoli mappa</value>
+  </data>
+  <data name="FillCorrectFakeIPv4Range" xml:space="preserve">
+    <value>Kérjük, adjon meg egy legalább két címet tartalmazó érvényes IPv4 CIDR-tartományt, például 198.18.0.0/15.</value>
   </data>
 </root>

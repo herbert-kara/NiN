@@ -64,6 +64,15 @@ public class FieldPresetsTests
         }
         """.ReplaceLineEndings("\n");
 
+    private static readonly string Merge =
+        """
+        {
+          "tcp": [
+            {"type": "merge", "settings": {"times": 100, "delayMs": 30, "maxBytes": 16384}}
+          ]
+        }
+        """.ReplaceLineEndings("\n");
+
     private static bool Asks(FieldPresets presets, string text)
     {
         return FieldPresets.AsksBeforeReplacing(text, presets.HeldOf(text));
@@ -112,6 +121,21 @@ public class FieldPresetsTests
         await Suites.IndexOf($"{Ecdsa}X:{Rsa}").Should().BeEqualTo(-1);
         await Suites.IndexOf("").Should().BeEqualTo(-1);
         await Suites.IndexOf(" : \n").Should().BeEqualTo(-1);
+    }
+
+    [Test]
+    public async Task ADialModeFieldHoldsOneOfTheListOnlyWithExactlyItsText()
+    {
+        var modes = new FieldPresets(["oob.0", "oob.1,2"], EPresetMatch.Exact);
+        await modes.IndexOf("oob.0").Should().BeEqualTo(0);
+        await modes.IndexOf("oob.1,2").Should().BeEqualTo(1);
+        // Xray reads a dialMode as it is written, neither trimmed nor folded: anything else is one of the user's own.
+        await modes.IndexOf(" oob.0").Should().BeEqualTo(FieldPresets.None);
+        await modes.IndexOf("oob.0\n").Should().BeEqualTo(FieldPresets.None);
+        await modes.IndexOf("OOB.0").Should().BeEqualTo(FieldPresets.None);
+        await modes.IndexOf("oob.1, 2").Should().BeEqualTo(FieldPresets.None);
+        await modes.HeldOf(" ").Should().BeEqualTo(FieldPresets.Default);
+        await modes.HeldOf("oob.0 ").Should().BeEqualTo(FieldPresets.None);
     }
 
     [Test]
@@ -177,8 +201,8 @@ public class FieldPresetsTests
     {
         var names = Global.FinalMaskPresets.Select(preset => preset.Name).ToList();
         var values = Global.FinalMaskPresets.Select(preset => preset.Value).ToList();
-        await names.SequenceEqual(["tlshello-0-len (0-104-1-0-0-114-1-1-11)", "tlshello (6-98-1-0-0-114-1-1-11)", "udp-noise (rnd-24-1200-1230)"]).Should().BeTrue();
-        await values.SequenceEqual([Tlshello0Len, Tlshello, UdpNoise]).Should().BeTrue();
+        await names.SequenceEqual(["tlshello-0-len (0-104-1-0-0-114-1-1-11)", "tlshello (6-98-1-0-0-114-1-1-11)", "udp-noise (rnd-24-1200-1230)", "merge"]).Should().BeTrue();
+        await values.SequenceEqual([Tlshello0Len, Tlshello, UdpNoise, Merge]).Should().BeTrue();
         // Each is one an exit-node takes, as an outbound does, and the list tells each apart from the others.
         var listed = new FieldPresets(values, EPresetMatch.Json);
         for (var index = 0; index < values.Count; index++)
@@ -209,6 +233,36 @@ public class FieldPresetsTests
         await FieldPresets.CipherSuites.Values.SequenceEqual(values).Should().BeTrue();
         await FieldPresets.CipherSuites.Match.Should().BeEqualTo(EPresetMatch.Names);
         await FieldPresets.CipherSuites.Setting.Should().BeEqualTo("cipherSuites");
+    }
+
+    [Test]
+    public async Task TheCurvePreferencesFieldOffersNoneThenTheThreeLists()
+    {
+        // PattN: not a preset field but a list of a few, as alpn's is; PattNG's arrays.xml curve_preferences is the same.
+        await Global.CurvePreferences.SequenceEqual(["", "X25519MLKEM768", "X25519", "X25519MLKEM768,X25519"]).Should().BeTrue();
+        // Each curve they name reaches sing-box under a name it takes.
+        foreach (var name in Global.CurvePreferences.SelectMany(value => value.Split(',', StringSplitOptions.RemoveEmptyEntries)))
+        {
+            await Global.SingboxCurveNames.ContainsKey(name).Should().BeTrue().Because(name);
+        }
+    }
+
+    [Test]
+    public async Task TheDialModeFieldsOfferTheGivenDialModesUnderTheirNames()
+    {
+        var names = Global.DialModePresets.Select(preset => preset.Name).ToList();
+        var values = Global.DialModePresets.Select(preset => preset.Value).ToList();
+        await names.SequenceEqual(["oob"]).Should().BeTrue();
+        await values.SequenceEqual(["oob.0"]).Should().BeTrue();
+        var listed = new FieldPresets(values, EPresetMatch.Exact);
+        for (var index = 0; index < values.Count; index++)
+        {
+            await listed.IndexOf(values[index]).Should().BeEqualTo(index);
+        }
+        await FieldPresets.DialMode.Names.SequenceEqual(names).Should().BeTrue();
+        await FieldPresets.DialMode.Values.SequenceEqual(values).Should().BeTrue();
+        await FieldPresets.DialMode.Match.Should().BeEqualTo(EPresetMatch.Exact);
+        await FieldPresets.DialMode.Setting.Should().BeEqualTo("dialMode");
     }
 
     // PattN: JsonNode.DeepEquals is what ignores the key order (a risk the port design names); pinned at every depth,

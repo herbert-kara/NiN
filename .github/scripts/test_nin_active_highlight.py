@@ -8,12 +8,12 @@ the old row until the app restarted even though traffic had really moved.
 import re
 import unittest
 from pathlib import Path
+from nin_src import handler_text
 
 ROOT = Path(__file__).resolve().parents[2]
 VM = ROOT / "v2rayN/ServiceLib/ViewModels/ProfilesViewModel.cs"
 MODEL = ROOT / "v2rayN/ServiceLib/Models/Dto/ProfileItemModel.cs"
-XAML = ROOT / "v2rayN/v2rayN/Views/ProfilesView.xaml"
-CONFIG_HANDLER = ROOT / "v2rayN/ServiceLib/Handler/ConfigHandler.cs"
+XAML = ROOT / "v2rayN/v2rayN.Windows/Views/ProfilesView.xaml"
 
 
 class NiNActiveHighlightTests(unittest.TestCase):
@@ -80,7 +80,7 @@ class NiNActiveHighlightTests(unittest.TestCase):
         # DataGridCell style is overridden by any column that styles itself, and the
         # active highlight silently vanished. The row is every cell's parent and no
         # column can override it.
-        for path in (XAML, ROOT / "v2rayN/v2rayN/Views/ProfilesSelectWindow.xaml"):
+        for path in (XAML, ROOT / "v2rayN/v2rayN.Windows/Views/ProfilesSelectWindow.xaml"):
             src = path.read_text(encoding="utf-8-sig")
             # A DataGridCell style may exist -- it is what stops a selected cell from
             # repainting the row's active background -- but it must not paint a solid
@@ -102,15 +102,15 @@ class NiNActiveHighlightTests(unittest.TestCase):
         # ConfigHandler fallbacks all route through it. When only the first caller
         # refreshed the list, the highlight stayed on the old row for every other path
         # -- which is what the user saw (row 1 active, looking like the rest).
-        src = CONFIG_HANDLER.read_text(encoding="utf-8-sig")
+        src = handler_text(ROOT)
         m = re.search(
-            r"public static async Task<int> SetDefaultServerIndex\(Config config, "
-            r"string\? indexId\)(.{0,1200}?)\n    \}",
+            r"public static async Task<int> SetDefaultServerIndex\("
+            r"(.{0,1200}?)\n    }",
             src, re.S)
         self.assertIsNotNone(m, "SetDefaultServerIndex is missing")
         body = m.group(1)
         self.assertRegex(
-            body, r"config\.IndexId = indexId;",
+            body, r"Config\.IndexId = indexId;",
             "SetDefaultServerIndex must assign the active server")
         self.assertRegex(
             body, r"ActiveServerChanged\.Publish",
@@ -120,7 +120,7 @@ class NiNActiveHighlightTests(unittest.TestCase):
         # An early return before the publish would silently reintroduce the bug for
         # the no-op case, so the assignment must come first.
         self.assertLess(
-            body.index("config.IndexId = indexId;"),
+            body.index("Config.IndexId = indexId;"),
             body.index("ActiveServerChanged.Publish"),
             "the change must be applied before it is announced")
         # The reload channel restarts the core and cuts the traffic, which is what the

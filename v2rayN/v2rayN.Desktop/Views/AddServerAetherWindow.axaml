@@ -301,16 +301,11 @@
                 <Grid ColumnDefinitions="300,Auto">
                     <TextBlock
                         Grid.Column="0"
-                        Margin="{StaticResource Margin4}"
-                        VerticalAlignment="Center"
+                        Margin="4,10,4,4"
+                        VerticalAlignment="Top"
                         Text="{x:Static resx:ResUI.TbAetherExitDialMode}"
                         TextWrapping="Wrap" />
-                    <TextBox
-                        x:Name="txtDialMode"
-                        Grid.Column="1"
-                        Width="400"
-                        Margin="{StaticResource Margin4}"
-                        HorizontalAlignment="Left" />
+                    <views:PresetField x:Name="presetDialMode" Grid.Column="1" />
                 </Grid>
 
                 <!--  18. Psiphon  -->
@@ -682,6 +677,22 @@
                                 Margin="{StaticResource Margin4}"
                                 HorizontalAlignment="Left"
                                 PlaceholderText="{x:Static resx:ResUI.TbAetherExitLocHint}" />
+                        </Grid>
+                        <!--  The tcpUserTimeout of the freedom exit-node, only where the core connects out over TCP  -->
+                        <Grid x:Name="rowTcpUserTimeout" ColumnDefinitions="280,Auto">
+                            <TextBlock
+                                Grid.Column="0"
+                                Margin="{StaticResource Margin4}"
+                                VerticalAlignment="Center"
+                                Text="{x:Static resx:ResUI.TbAetherExitTcpUserTimeout}"
+                                TextWrapping="Wrap" />
+                            <TextBox
+                                x:Name="txtTcpUserTimeout"
+                                Grid.Column="1"
+                                Width="400"
+                                Margin="{StaticResource Margin4}"
+                                HorizontalAlignment="Left"
+                                PlaceholderText="{x:Static resx:ResUI.TbTcpUserTimeoutHint}" />
                         </Grid>
                         <Grid ColumnDefinitions="280,Auto">
                             <TextBlock

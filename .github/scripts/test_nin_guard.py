@@ -34,19 +34,19 @@ TEXT_FILES = [
     'v2rayN/ServiceLib/Manager/ProfileExManager.cs',
     'v2rayN/ServiceLib/ViewModels/ProfilesViewModel.cs',
     'v2rayN/ServiceLib/Models/Dto/ProfileItemModel.cs',
-    'v2rayN/v2rayN/Views/ProfilesView.xaml',
-    'v2rayN/v2rayN/Base/MyDGCountryColumn.cs',
+    'v2rayN/v2rayN.Windows/Views/ProfilesView.xaml',
+    'v2rayN/v2rayN.Windows/Base/MyDGCountryColumn.cs',
     'v2rayN/ServiceLib/Services/ServerFlaggedService.cs',
     'v2rayN/ServiceLib/Services/ServerCountryService.cs',
-    'v2rayN/v2rayN/Base/MyDGFlagColumn.cs',
+    'v2rayN/v2rayN.Windows/Base/MyDGFlagColumn.cs',
     'v2rayN/v2rayN.Desktop/Views/ProfilesView.axaml',
-    'v2rayN/v2rayN/v2rayN.csproj',
+    'v2rayN/v2rayN.Windows/v2rayN.Windows.csproj',
     'v2rayN/v2rayN.Desktop/v2rayN.Desktop.csproj',
     '.github/workflows/nin-release.yml',
     '.github/scripts/nin_cs_syntax.py',
 ]
 NI_ICON = 'v2rayN/v2rayN.Desktop/Assets/NotifyIcon1.ico'
-WPF_XAML = 'v2rayN/v2rayN/Views/ProfilesView.xaml'
+WPF_XAML = 'v2rayN/v2rayN.Windows/Views/ProfilesView.xaml'
 WPF_NEEDLE = '<base:MyDGCountryColumn'
 AUTO_RESOLVER_CS = 'v2rayN/ServiceLib/ViewModels/ProfilesViewModel.cs'
 AUTO_RESOLVER_NEEDLE = 'ServerCountryService.Instance.ResolveAsync'

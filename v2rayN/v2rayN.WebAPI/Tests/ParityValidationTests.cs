@@ -1,10 +1,5 @@
-using ServiceLib;
-using ServiceLib.Enums;
 using ServiceLib.Handler;
 using ServiceLib.Helper;
-using ServiceLib.Manager;
-using ServiceLib.Models.Configs;
-using ServiceLib.Models.Entities;
 using ServiceLib.Resx;
 using v2rayN.WebAPI.Contracts;
 using v2rayN.WebAPI.Services;
@@ -32,7 +27,7 @@ public class ParityValidationTests
         await code.Should().BeEqualTo("ok");
         await profile.IsValid().Should().BeFalse();
 
-        var result = await ConfigHandler.AddShadowsocksServer(new Config(), profile, toFile: false);
+        var result = await ConfigDbHandler.AddShadowsocksServer(profile, toFile: false);
 
         await result.Should().BeEqualTo(0);
         await profile.ConfigVersion.Should().BeEqualTo(4);
@@ -49,7 +44,7 @@ public class ParityValidationTests
         await code.Should().BeEqualTo("ok");
         await profile.IsValid().Should().BeTrue();
 
-        var result = await ConfigHandler.AddShadowsocksServer(new Config(), profile, toFile: false);
+        var result = await ConfigDbHandler.AddShadowsocksServer(profile, toFile: false);
 
         await result.Should().BeEqualTo(0);
     }
@@ -62,7 +57,7 @@ public class ParityValidationTests
         var valid = V2rayRuntime.TryValidateProfile(profile, out _, out _);
         await valid.Should().BeTrue();
 
-        var result = await ConfigHandler.AddShadowsocksServer(new Config(), profile, toFile: false);
+        var result = await ConfigDbHandler.AddShadowsocksServer(profile, toFile: false);
 
         await result.Should().BeEqualTo(-1);
     }
@@ -97,6 +92,47 @@ public class ParityValidationTests
         await code.Should().BeEqualTo("profile_http_headers_invalid");
         await (invalidHttp.ProtoExtra == originalInvalidHeaders).Should().BeTrue();
         await V2rayRuntime.TryValidateProfile(invalidNonHttp, out _, out _).Should().BeTrue();
+    }
+
+    [Test]
+    public async Task MasqueProfileWithoutPasswordIsAcceptedAndSavedByServiceLib()
+    {
+        var profile = CreateProfile(EConfigType.MASQUE);
+        profile.Username = string.Empty;
+        profile.Password = string.Empty;
+        profile.SetProtocolExtra(new ProtocolExtraItem { MasquePath = "/masque" });
+
+        var valid = V2rayRuntime.TryValidateProfile(profile, out var code, out _);
+        await valid.Should().BeTrue();
+        await code.Should().BeEqualTo("ok");
+
+        var result = await ConfigDbHandler.AddMasqueServer(profile, toFile: false);
+
+        await result.Should().BeEqualTo(0);
+        await profile.ConfigType.Should().BeEqualTo(EConfigType.MASQUE);
+        await profile.Password.Should().BeEqualTo(string.Empty);
+    }
+
+    [Test]
+    public async Task MasqueValidationWithWarpFieldsKeepsOtherProtocolRulesUnchanged()
+    {
+        var profile = CreateProfile(EConfigType.MASQUE);
+        profile.Password = string.Empty;
+        profile.SetProtocolExtra(new ProtocolExtraItem
+        {
+            MasquePath = "/masque",
+            MasqueHeaders = "{\"X-Test\":\"value\"}",
+            WarpPublicKey = "public-key",
+            WarpPrivateKey = "private-key",
+            WarpAddress = "172.16.0.2/32,2606:4700::2/128",
+        });
+
+        await V2rayRuntime.TryValidateProfile(profile, out _, out _).Should().BeTrue();
+
+        var missingAddress = CreateProfile(EConfigType.MASQUE);
+        missingAddress.Address = string.Empty;
+        await V2rayRuntime.TryValidateProfile(missingAddress, out var code, out _).Should().BeFalse();
+        await code.Should().BeEqualTo("profile_validation_failed");
     }
 
     [Test]
@@ -166,16 +202,54 @@ public class ParityValidationTests
         await V2rayRuntime.TlsSettingsRefusal(CreateTlsProfile(EConfigType.Hysteria2, "ws", "chrome", "h2", CipherSuites), "chrome", ECoreType.Xray).Should().BeNull();
     }
 
+    // PattN (X2): curvePreferences without the unsafe fingerprint on a profile Xray runs are refused as cipherSuites are,
+    // with a code of their own, after the cipherSuites one.
+    [Test]
+    public async Task CurvePreferencesAreCheckedLikeTheServerEditor()
+    {
+        foreach (var type in new[] { EConfigType.VMess, EConfigType.VLESS, EConfigType.Shadowsocks, EConfigType.Trojan, EConfigType.SOCKS, EConfigType.HTTP })
+        {
+            var chrome = CreateTlsProfile(type, fingerprint: "chrome");
+            chrome.CurvePreferences = "X25519MLKEM768,X25519";
+            await AssertTlsRefused(V2rayRuntime.TlsSettingsRefusal(chrome, "chrome", ECoreType.Xray),
+                "profile_curve_preferences_need_unsafe", ResUI.MsgCurvePreferencesNeedUnsafe, $"{type} chrome");
+            var empty = CreateTlsProfile(type);
+            empty.CurvePreferences = "X25519";
+            await AssertTlsRefused(V2rayRuntime.TlsSettingsRefusal(empty, "chrome", ECoreType.Xray),
+                "profile_curve_preferences_need_unsafe", ResUI.MsgCurvePreferencesNeedUnsafe, $"{type} empty");
+        }
+
+        var both = CreateTlsProfile(EConfigType.VLESS, fingerprint: "chrome", cipherSuites: CipherSuites);
+        both.CurvePreferences = "X25519";
+        await AssertTlsRefused(V2rayRuntime.TlsSettingsRefusal(both, "chrome", ECoreType.Xray),
+            "profile_cipher_suites_need_unsafe", ResUI.MsgCipherSuitesNeedUnsafe, "both");
+
+        // unsafe, an unsafe default, sing-box and enableSessionResumption alone pass.
+        var unsafeOne = CreateTlsProfile(EConfigType.VLESS, fingerprint: "unsafe");
+        unsafeOne.CurvePreferences = "X25519";
+        unsafeOne.EnableSessionResumption = true;
+        await V2rayRuntime.TlsSettingsRefusal(unsafeOne, "chrome", ECoreType.Xray).Should().BeNull();
+        var unsafeDefault = CreateTlsProfile(EConfigType.VLESS);
+        unsafeDefault.CurvePreferences = "X25519";
+        await V2rayRuntime.TlsSettingsRefusal(unsafeDefault, "unsafe", ECoreType.Xray).Should().BeNull();
+        var singBox = CreateTlsProfile(EConfigType.VLESS, fingerprint: "chrome");
+        singBox.CurvePreferences = "X25519";
+        await V2rayRuntime.TlsSettingsRefusal(singBox, "chrome", ECoreType.sing_box).Should().BeNull();
+        var resumption = CreateTlsProfile(EConfigType.VLESS, fingerprint: "chrome");
+        resumption.EnableSessionResumption = true;
+        await V2rayRuntime.TlsSettingsRefusal(resumption, "chrome", ECoreType.Xray).Should().BeNull();
+    }
+
     // PattN (X2): a save through the API runs the TLS checks with the default fingerprint of the settings and the core
     // that runs the profile, the one it names or the one the settings give its type; a refused save writes nothing.
     [Test]
     [NotInParallel]
     public async Task TheApiRefusesToSaveTheTlsSettingsTheServerEditorRefuses()
     {
-        var manager = AppManager.Instance;
-        var configField = typeof(AppManager).GetField("_config", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)
-            ?? throw new MissingFieldException(typeof(AppManager).FullName, "_config");
-        var previousConfig = configField.GetValue(manager);
+        var state = ConfigState.Instance;
+        var configField = typeof(ConfigState).GetField("_current", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)
+            ?? throw new MissingFieldException(typeof(ConfigState).FullName, "_current");
+        var previousConfig = configField.GetValue(state);
         var remarks = $"tls-{Guid.NewGuid():N}";
         static Config Settings(ECoreType vlessCore) => new()
         {
@@ -193,7 +267,7 @@ public class ParityValidationTests
         }
         try
         {
-            configField.SetValue(manager, Settings(ECoreType.Xray));
+            configField.SetValue(state, Settings(ECoreType.Xray));
             SQLiteHelper.Instance.CreateTable<ProfileItem>();
             var runtime = new V2rayRuntime(null!, null!, null!, null!, null!);
 
@@ -202,17 +276,17 @@ public class ParityValidationTests
             await AssertTlsRefused(cipherSuites, "profile_cipher_suites_need_unsafe", ResUI.MsgCipherSuitesNeedUnsafe, "settings Xray");
 
             // The settings give VLESS sing-box: a profile that names Xray is refused all the same, and the alpn rule holds.
-            configField.SetValue(manager, Settings(ECoreType.sing_box));
+            configField.SetValue(state, Settings(ECoreType.sing_box));
             var namedXray = await runtime.SaveProfileAsync(Tls("raw", "chrome", string.Empty, CipherSuites, ECoreType.Xray));
             await AssertTlsRefused(namedXray, "profile_cipher_suites_need_unsafe", ResUI.MsgCipherSuitesNeedUnsafe, "named Xray");
             var alpn = await runtime.SaveProfileAsync(Tls("ws", "chrome", "h2,http/1.1", CipherSuites));
             await AssertTlsRefused(alpn, "profile_websocket_alpn_http1_only", ResUI.MsgWebsocketAlpnHttp1Only, "settings sing-box");
 
-            await (await manager.GetProfileItemViaRemarks(remarks)).Should().BeNull();
+            await (await ConfigDbQuery.GetProfileItemViaRemarks(remarks)).Should().BeNull();
         }
         finally
         {
-            configField.SetValue(manager, previousConfig);
+            configField.SetValue(state, previousConfig);
         }
     }
 
@@ -254,8 +328,9 @@ public class ParityValidationTests
             EConfigType.Trojan,
             EConfigType.Hysteria2,
             EConfigType.WireGuard,
+            EConfigType.MASQUE,
         };
-        await (editableTypes.SequenceEqual(expected)).Should().BeTrue();
+        await editableTypes.SequenceEqual(expected).Should().BeTrue();
 
         var validMappings = expected.Select(configType => new CoreTypeMapping(configType, ECoreType.Xray)).ToArray();
         await V2rayRuntime.AreWebCoreTypeMappingsValid(validMappings).Should().BeTrue();

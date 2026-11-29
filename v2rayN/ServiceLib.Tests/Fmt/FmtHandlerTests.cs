@@ -117,6 +117,65 @@ public class FmtHandlerTests
     }
 
     [Test]
+    public async Task GetShareUriAndResolveConfig_Vless_ShouldRoundTripCurvePreferencesAndSessionResumption()
+    {
+        // PattN: "cp" carries curvePreferences as the profile holds them, the comma percent-encoded as alpn's is, and
+        // "esr=1" enableSessionResumption when it is on; both come after "cs" and neither is written when unset.
+        var source = CreateVlessProfile();
+        source.StreamSecurity = Global.StreamSecurity;
+        source.Sni = "sni.vless.example";
+        source.Fingerprint = "unsafe";
+        source.CipherSuites = "TLS_AES_128_GCM_SHA256";
+        source.CurvePreferences = "X25519MLKEM768,X25519";
+        source.EnableSessionResumption = true;
+
+        var resolved = await ExportThenImport(source);
+
+        await resolved.CipherSuites.Should().BeEqualTo(source.CipherSuites);
+        await resolved.CurvePreferences.Should().BeEqualTo(source.CurvePreferences);
+        await resolved.EnableSessionResumption.Should().BeTrue();
+        await AssertExportContains(source, "cp=X25519MLKEM768%2CX25519", "esr=1");
+
+        source.CurvePreferences = string.Empty;
+        source.EnableSessionResumption = false;
+        var uri = FmtHandler.GetShareUri(source)!;
+        var keys = uri[(uri.IndexOf('?') + 1)..].Split('#')[0].Split('&').Select(p => p.Split('=')[0]).ToList();
+        await keys.Should().Contain("cs").Because(uri);
+        await keys.Should().NotContain("cp").Because(uri);
+        await keys.Should().NotContain("esr").Because(uri);
+        var plain = await ExportThenImport(source);
+        await plain.CurvePreferences.Should().BeEqualTo(string.Empty);
+        await plain.EnableSessionResumption.Should().BeFalse();
+    }
+
+    [Test]
+    public async Task GetShareUriAndResolveConfig_Vmess_ShouldRoundTripCurvePreferencesAndSessionResumption()
+    {
+        // PattN: the QR-code JSON carries them as its own "cp" and "esr" members, after "cs".
+        var source = CreateVmessProfile();
+        source.StreamSecurity = Global.StreamSecurity;
+        source.Sni = "sni.vmess.example";
+        source.Fingerprint = "unsafe";
+        source.CurvePreferences = "X25519";
+        source.EnableSessionResumption = true;
+
+        var resolved = await ExportThenImport(source);
+
+        await resolved.CurvePreferences.Should().BeEqualTo("X25519");
+        await resolved.EnableSessionResumption.Should().BeTrue();
+        var uri = FmtHandler.GetShareUri(source)!;
+        var json = JsonNode.Parse(Utils.Base64Decode(uri[Global.ProtocolShares[EConfigType.VMess].Length..]))!.AsObject();
+        await json["cp"]!.GetValue<string>().Should().BeEqualTo("X25519");
+        await json["esr"]!.GetValue<string>().Should().BeEqualTo("1");
+        var members = json.Select(p => p.Key).ToList();
+        await members.IndexOf("cp").Should().BeEqualTo(members.IndexOf("cs") + 1);
+        await members.IndexOf("esr").Should().BeEqualTo(members.IndexOf("cs") + 2);
+
+        source.EnableSessionResumption = false;
+        await (await ExportThenImport(source)).EnableSessionResumption.Should().BeFalse();
+    }
+
+    [Test]
     public async Task GetShareUriAndResolveConfig_Vless_ShouldRoundTripDialMode()
     {
         // dialMode is a sockopt option, so it has to travel even when the profile has no TLS.
@@ -168,6 +227,87 @@ public class FmtHandlerTests
     }
 
     [Test]
+    public async Task GetShareUriAndResolveConfig_Vless_ShouldRoundTripTcpUserTimeout()
+    {
+        // PattN: a sockopt option like dialMode, carried where the outbound connects over TCP (TcpUserTimeoutRule).
+        var source = CreateVlessProfile();
+        source.DialMode = "code-1";
+        source.TcpUserTimeout = 10000;
+
+        var resolved = await ExportThenImport(source);
+
+        await resolved.TcpUserTimeout.Should().BeEqualTo(10000);
+        await resolved.DialMode.Should().BeEqualTo("code-1");
+        await AssertExportContains(source, "dialMode=code-1", "tut=10000");
+    }
+
+    [Test]
+    public async Task GetShareUri_TcpUserTimeoutStaysOutOfALinkWhoseConnectionIsUdp()
+    {
+        // PattN: mKCP runs over UDP, as do Hysteria2 and WireGuard: the profile keeps its value, no link carries it.
+        var kcp = CreateVlessProfile();
+        kcp.Network = nameof(ETransport.kcp);
+        kcp.TcpUserTimeout = 10000;
+        var hysteria2 = CreateHysteria2Profile();
+        hysteria2.TcpUserTimeout = 10000;
+        var wireguard = CreateWireguardProfile();
+        wireguard.TcpUserTimeout = 10000;
+
+        foreach (var source in new[] { kcp, hysteria2, wireguard })
+        {
+            var uri = FmtHandler.GetShareUri(source);
+            await QueryKeys(uri!).Contains("tut").Should().BeFalse().Because(uri);
+            var resolved = await ExportThenImport(source);
+            await resolved.TcpUserTimeout.Should().BeNull();
+        }
+    }
+
+    [Test]
+    public async Task ResolveConfig_TcpUserTimeoutTakesAWholeNumberAboveZeroAlone()
+    {
+        // PattN: as a field takes it; anything else leaves the profile without one.
+        const string link = "vless://5783a3e7-e373-51cd-8642-c83782b807c5@vless.example:8443?encryption=none&type=tcp&tut=";
+        await (FmtHandler.ResolveConfig(link + "2500", out _)?.TcpUserTimeout).Should().BeEqualTo(2500);
+        await (FmtHandler.ResolveConfig(link + "0", out _)?.TcpUserTimeout).Should().BeNull();
+        await (FmtHandler.ResolveConfig(link + "-1", out _)?.TcpUserTimeout).Should().BeNull();
+        await (FmtHandler.ResolveConfig(link + "2s", out _)?.TcpUserTimeout).Should().BeNull();
+    }
+
+    [Test]
+    public async Task GetShareUriAndResolveConfig_Vmess_ShouldRoundTripTcpUserTimeout()
+    {
+        // PattN: the QR-code JSON carries it in a member of its own, blank where it does not count.
+        var source = CreateVmessProfile();
+        source.TcpUserTimeout = 10000;
+
+        var resolved = await ExportThenImport(source);
+
+        await resolved.TcpUserTimeout.Should().BeEqualTo(10000);
+
+        source.Network = nameof(ETransport.kcp);
+        var kcp = await ExportThenImport(source);
+        await kcp.TcpUserTimeout.Should().BeNull();
+    }
+
+    [Test]
+    public async Task GetShareUriAndResolveConfig_Aether_ShouldCarryTcpUserTimeoutWhereItsCoreConnectsOverTcp()
+    {
+        // PattN: the exit-node's, under the name of an ordinary link, only where the core of the link dials out over TCP.
+        var source = CreateAetherProfile();
+        source.TcpUserTimeout = 10000;
+        source.SetProtocolExtra(source.GetProtocolExtra() with { AetherTransport = AetherTransport.Http2.Type });
+
+        var resolved = await ExportThenImport(source);
+
+        await resolved.TcpUserTimeout.Should().BeEqualTo(10000);
+        await AssertExportContains(source, "tut=10000");
+
+        source.SetProtocolExtra(source.GetProtocolExtra() with { AetherTransport = AetherTransport.Http3.Type });
+        var overHttp3 = FmtHandler.GetShareUri(source)!;
+        await QueryKeys(overHttp3).Contains("tut").Should().BeFalse().Because(overHttp3);
+    }
+
+    [Test]
     public async Task GetShareUriAndResolveConfig_Shadowsocks_ShouldRoundTripBasicFields()
     {
         var source = CreateShadowsocksProfile();
@@ -208,7 +348,6 @@ public class FmtHandlerTests
         await AssertRawTransportFields(source, resolved);
         await resolved.Password.Should().BeEqualTo(source.Password);
         await resolved.Sni.Should().BeEqualTo(source.Sni);
-        await resolved.GetProtocolExtra().Flow.Should().BeEqualTo(source.GetProtocolExtra().Flow);
         await resolved.GetAllowInsecure().Should().BeTrue();
 
         // Trojan is the one exporter that writes both spellings of the flag.
@@ -468,6 +607,12 @@ public class FmtHandlerTests
     /// agree on the wrong spelling of a parameter, and the insecure flag is spelled differently by
     /// every protocol.
     /// </summary>
+    // PattN: the keys of the query of a link.
+    private static List<string> QueryKeys(string uri)
+    {
+        return uri.Split('#')[0].Split('?').Skip(1).FirstOrDefault()?.Split('&').Select(pair => pair.Split('=')[0]).ToList() ?? [];
+    }
+
     private static async Task AssertExportContains(ProfileItem source, params string[] expectedFragments)
     {
         var uri = FmtHandler.GetShareUri(source);
@@ -615,7 +760,6 @@ public class FmtHandlerTests
             AllowInsecure = Global.StringTrue,
         };
 
-        item.SetProtocolExtra(new ProtocolExtraItem { Flow = Global.Flows[1], });
         item.SetTransportExtra(new TransportExtraItem { RawHeaderType = Global.None, });
 
         return item;

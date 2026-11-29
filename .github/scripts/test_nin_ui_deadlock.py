@@ -13,7 +13,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 VM = ROOT / "v2rayN/ServiceLib/ViewModels/ProfilesViewModel.cs"
-VIEW = ROOT / "v2rayN/v2rayN/Views/ProfilesView.xaml.cs"
+VIEW = ROOT / "v2rayN/v2rayN.Windows/Views/ProfilesView.xaml.cs"
 
 
 class NiNUiDeadlockTests(unittest.TestCase):

@@ -4,8 +4,8 @@ import unittest
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
-SWATCHES_CS = REPO / "v2rayN/v2rayN/Common/NiNSwatches.cs"
-VM_CS = REPO / "v2rayN/v2rayN/ViewModels/ThemeSettingViewModel.cs"
+SWATCHES_CS = REPO / "v2rayN/v2rayN.Windows/Common/NiNSwatches.cs"
+VM_CS = REPO / "v2rayN/v2rayN.Windows/ViewModels/ThemeSettingViewModel.cs"
 
 # The palette requested for NiN, in the order given.
 # Foreground: white on the five dark colours, black on the two light ones

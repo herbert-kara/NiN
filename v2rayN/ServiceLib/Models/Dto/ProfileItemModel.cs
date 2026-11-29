@@ -1,6 +1,5 @@
 namespace ServiceLib.Models.Dto;
 
-[Serializable]
 public partial class ProfileItemModel : ReactiveObject
 {
     // Reactive: the grid highlights this row, and the highlight has to follow the
