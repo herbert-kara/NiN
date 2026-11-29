@@ -1719,10 +1719,12 @@ public static class ConfigDbHandler
         {
             it.Subid = subid;
             it.IsSub = isSub;
+            // NiN: the subscription's PreSocksPort must reach every storage shape, not only the
+            // Custom ones, or a full-config import loses the inbound the sub routes through.
+            it.PreSocksPort = subItem?.PreSocksPort;
 
             if (it.ConfigType == EConfigType.Custom)
             {
-                it.PreSocksPort = subItem?.PreSocksPort;
                 if (await AddCustomServer(it, true) == 0)
                 {
                     count++;
