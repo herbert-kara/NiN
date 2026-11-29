@@ -58,7 +58,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - project: v2rayN/v2rayN.csproj
+          - project: v2rayN.Windows/v2rayN.Windows.csproj
             package: NiN-windows-64
           - project: v2rayN.Desktop/v2rayN.Desktop.csproj
             package: NiN-windows-64-desktop
