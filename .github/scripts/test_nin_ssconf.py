@@ -75,7 +75,7 @@ class SsConfImportTests(unittest.TestCase):
         self.assertIn("item.Remarks = name", self.fmt)
 
     def test_resolver_sends_the_request_without_the_fragment(self):
-        self.assertRegex(self.fmt, r"TryGetAsync\(ToHttpUrl\(")
+        self.assertRegex(self.fmt, r"TryDownloadString\(ToHttpUrl\(")
 
     def test_resolver_reads_both_payload_shapes(self):
         self.assertIn("ShadowsocksFmt.Resolve(text, out msg)", self.fmt)

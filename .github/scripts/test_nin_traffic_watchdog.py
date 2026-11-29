@@ -94,7 +94,7 @@ class NiNTrafficWatchdogTests(unittest.TestCase):
             "the probe timeout must be well above the 5 s latency budget, or a slow "
             "link is scored as a dead tunnel")
         self.assertIn(
-            "GetRealPingQuality(webProxy, 1, token, ProbeTimeout)", src,
+            "GetRealPingQuality(client, 1, token, ProbeTimeout)", src,
             "the probe must actually pass its longer timeout to the request")
 
     def test_an_idle_or_never_working_tunnel_never_reloads(self):
