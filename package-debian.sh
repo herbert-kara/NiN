@@ -601,8 +601,8 @@ download_geo_assets() {
   mkdir -p "$bin_dir" "$srss_dir"
 
   echo "[+] Download Xray Geo to ${bin_dir}"
-  curl -fsSL -o "$bin_dir/geosite.dat" "https://github.com/Chocolate4U/Iran-v2ray-rules/releases/latest/download/geosite.dat"
-  curl -fsSL -o "$bin_dir/geoip.dat" "https://github.com/Chocolate4U/Iran-v2ray-rules/releases/latest/download/geoip.dat"
+  curl -fsSL -o "$bin_dir/geosite.dat" "https://github.com/FDeghy/Iran-v2ray-rules/releases/latest/download/geosite.dat"
+  curl -fsSL -o "$bin_dir/geoip.dat" "https://github.com/FDeghy/Iran-v2ray-rules/releases/latest/download/geoip.dat"
   curl -fsSL -o "$bin_dir/geoip-only-cn-private.dat" "https://raw.githubusercontent.com/Loyalsoldier/geoip/release/geoip-only-cn-private.dat"
   curl -fsSL -o "$bin_dir/Country.mmdb" "https://raw.githubusercontent.com/Loyalsoldier/geoip/release/Country.mmdb"
 
@@ -689,7 +689,7 @@ stage_runtime_assets() {
     if populate_assets_zip_mode "$outroot" "$rid"; then
       # PattN: the core-bin bundle ships upstream Xray; replace it with patterniha/Xray-core
       download_xray "$outroot/bin/xray" "$rid" || { echo "[!] PattN: failed to fetch patterniha/Xray-core, aborting"; return 1; }
-      # PattN: replace bundled geo files with Chocolate4U + Iran rule-sets
+      # PattN: replace bundled geo files with FDeghy's + Iran rule-sets
       download_geo_assets "$outroot" || echo "[!] Geo rules download failed (kept bundle defaults)"
       echo "[*] Using v2rayN bundle archive."
     else
@@ -851,7 +851,13 @@ package_binary() {
 
   prepare_deb_target_arch "$short"
 
-  extra_depends="libc6 (>= 2.38), fontconfig (>= 2.15.0), desktop-file-utils (>= 0.26), xdg-utils (>= 1.1.3), coreutils (>= 9.4), bash (>= 5.2.21), libfreetype6 (>= 2.13)"
+  local libc6_minimum="2.38"
+  # The bundled SQLite library imports GLIBC_2.39 on these targets.
+  case "$rid" in
+    linux-x64|linux-arm64|linux-ppc64le) libc6_minimum="2.39" ;;
+  esac
+
+  extra_depends="libc6 (>= ${libc6_minimum}), fontconfig (>= 2.15.0), desktop-file-utils (>= 0.26), xdg-utils (>= 1.1.3), coreutils (>= 9.4), bash (>= 5.2.21), libfreetype6 (>= 2.13)"
 
   mkdir -p "$workdir/debian"
   cat > "$workdir/debian/control" <<EOF

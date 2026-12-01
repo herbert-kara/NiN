@@ -2489,7 +2489,7 @@ public static class ConfigDbHandler
     /// <returns>0 if successful</returns>
     public static async Task<int> InitRouting(bool blImportAdvancedRules = false)
     {
-        if (CurrentConfig.ConstItem.RouteRulesTemplateSourceUrl.IsNullOrEmpty())
+        if (CurrentConfig.RoutingBasicItem.RouteRulesTemplateSourceUrl.IsNullOrEmpty())
         {
             await InitBuiltinRouting(blImportAdvancedRules);
         }
@@ -2511,7 +2511,7 @@ public static class ConfigDbHandler
     public static async Task<int> InitExternalRouting(bool blImportAdvancedRules = false)
     {
         using var downloadHandle = await DownloadService.CreateDownloadServiceWithCheck();
-        var templateContent = await downloadHandle.TryDownloadString(CurrentConfig.ConstItem.RouteRulesTemplateSourceUrl);
+        var templateContent = await downloadHandle.TryDownloadString(CurrentConfig.RoutingBasicItem.RouteRulesTemplateSourceUrl);
         if (templateContent.IsNullOrEmpty())
         {
             return await InitBuiltinRouting(blImportAdvancedRules); // fallback
@@ -2573,7 +2573,7 @@ public static class ConfigDbHandler
     }
 
     /// <summary>
-    /// PattN: rewrite the Iran direct-domain rule from "geosite:ir" (Chocolate4U only) to
+    /// PattN: rewrite the Iran direct-domain rule from "geosite:ir" (Iran-v2ray-rules only) to
     /// "domain:ir" + "geosite:category-ir" (present in every geosite source), as custom_routing_white_iran has now
     /// </summary>
     /// <param name="rules">Rules of the stored Iran routing</param>
@@ -2628,7 +2628,7 @@ public static class ConfigDbHandler
     }
 
     /// <summary>
-    /// PattN: name of the Iran direct rule-set, which the Iran template (Chocolate4U) imports under the same name
+    /// PattN: name of the Iran direct rule-set, which the Iran template (Iran-v2ray-rules) imports under the same name
     /// </summary>
     public const string IranDirectRoutingRemarks = "IR-ایران مستقیم، بقیه پراکسی";
 
@@ -2639,10 +2639,10 @@ public static class ConfigDbHandler
 
     /// <summary>
     /// PattN: clean an Iran direct rule-set of what custom_routing_white_iran no longer has and the Iran template
-    /// (Chocolate4U) still ships:
+    /// (Iran-v2ray-rules) still ships:
     /// the IPOnDemand domain strategy, which 7.24.8-P5 stored too, so that the default (AsIs) applies;
     /// the "8.8.8.8 -> direct" rule for domestic DNS, which the direct-dns routing rule covers now;
-    /// "geosite:ir" (Chocolate4U only), which releases up to 7.25.1-P24 shipped too (see MigrateIranDirectDomains);
+    /// "geosite:ir" (Iran-v2ray-rules only), which releases up to 7.25.1-P24 shipped too (see MigrateIranDirectDomains);
     /// and the "port 0-65535 -> proxy" rule, which releases up to 7.25.2-P28 ended with too (see RemoveIranProxyCatchAll)
     /// </summary>
     /// <param name="item">An Iran direct rule-set, stored or being imported</param>
@@ -2762,7 +2762,7 @@ public static class ConfigDbHandler
         };
         await AddBatchRoutingRules(item1, EmbedUtils.GetEmbedText(Global.CustomRoutingFileName + "global"));
 
-        //PattN: Iran direct (Chocolate4U), see https://github.com/Chocolate4U/Iran-v2ray-rules
+        //PattN: Iran direct, see https://github.com/FDeghy/Iran-v2ray-rules (a fork of Chocolate4U/Iran-v2ray-rules)
         var item4 = new RoutingItem()
         {
             Remarks = IranDirectRoutingRemarks,
@@ -3022,27 +3022,27 @@ public static class ConfigDbHandler
         switch (type)
         {
             case EPresetType.Default:
-                CurrentConfig.ConstItem.GeoSourceUrl = "";
-                CurrentConfig.ConstItem.SrsSourceUrl = "";
-                CurrentConfig.ConstItem.RouteRulesTemplateSourceUrl = "";
+                CurrentConfig.RoutingBasicItem.GeoSourceUrl = "";
+                CurrentConfig.RoutingBasicItem.SrsSourceUrl = "";
+                CurrentConfig.RoutingBasicItem.RouteRulesTemplateSourceUrl = "";
                 break;
 
             case EPresetType.China:
-                CurrentConfig.ConstItem.GeoSourceUrl = Global.GeoFilesSources[3];
-                CurrentConfig.ConstItem.SrsSourceUrl = Global.SingboxRulesetSources[3];
-                CurrentConfig.ConstItem.RouteRulesTemplateSourceUrl = "";
+                CurrentConfig.RoutingBasicItem.GeoSourceUrl = Global.GeoFilesSources[3];
+                CurrentConfig.RoutingBasicItem.SrsSourceUrl = Global.SingboxRulesetSources[3];
+                CurrentConfig.RoutingBasicItem.RouteRulesTemplateSourceUrl = "";
                 break;
 
             case EPresetType.Russia:
-                CurrentConfig.ConstItem.GeoSourceUrl = Global.GeoFilesSources[1];
-                CurrentConfig.ConstItem.SrsSourceUrl = Global.SingboxRulesetSources[1];
-                CurrentConfig.ConstItem.RouteRulesTemplateSourceUrl = Global.RoutingRulesSources[1];
+                CurrentConfig.RoutingBasicItem.GeoSourceUrl = Global.GeoFilesSources[1];
+                CurrentConfig.RoutingBasicItem.SrsSourceUrl = Global.SingboxRulesetSources[1];
+                CurrentConfig.RoutingBasicItem.RouteRulesTemplateSourceUrl = Global.RoutingRulesSources[1];
                 break;
 
             case EPresetType.Iran:
-                CurrentConfig.ConstItem.GeoSourceUrl = Global.GeoFilesSources[2];
-                CurrentConfig.ConstItem.SrsSourceUrl = Global.SingboxRulesetSources[2];
-                CurrentConfig.ConstItem.RouteRulesTemplateSourceUrl = Global.RoutingRulesSources[2];
+                CurrentConfig.RoutingBasicItem.GeoSourceUrl = Global.GeoFilesSources[2];
+                CurrentConfig.RoutingBasicItem.SrsSourceUrl = Global.SingboxRulesetSources[2];
+                CurrentConfig.RoutingBasicItem.RouteRulesTemplateSourceUrl = Global.RoutingRulesSources[2];
                 break;
         }
 
@@ -3061,8 +3061,8 @@ public static class ConfigDbHandler
         // The IR rule-sets need geosite "category-ir" and geoip "ir", and geosite:gfw only exists on Loyalsoldier/runetfreedom;
         // an active routing with categories missing from the new dats would stop the core from starting.
         // Derived from the effective geo source so the mapping follows whatever the built-in default is.
-        var effectiveGeoUrl = CurrentConfig.ConstItem.GeoSourceUrl.IsNullOrEmpty() ? Global.GeoUrl : CurrentConfig.ConstItem.GeoSourceUrl;
-        var routingPrefix = effectiveGeoUrl.Contains("Chocolate4U", StringComparison.OrdinalIgnoreCase) ? "IR-"
+        var effectiveGeoUrl = CurrentConfig.RoutingBasicItem.GeoSourceUrl.IsNullOrEmpty() ? Global.GeoUrl : CurrentConfig.RoutingBasicItem.GeoSourceUrl;
+        var routingPrefix = effectiveGeoUrl.Contains("Iran-v2ray-rules", StringComparison.OrdinalIgnoreCase) ? "IR-"
             : effectiveGeoUrl.Contains("russia", StringComparison.OrdinalIgnoreCase) ? "RU"
             : "V4-";
         var presetRouting = (await ConfigDbQuery.RoutingItems())?.FirstOrDefault(t => t.Remarks.StartsWith(routingPrefix));

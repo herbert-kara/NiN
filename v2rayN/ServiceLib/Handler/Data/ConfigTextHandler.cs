@@ -162,13 +162,13 @@ public static class ConfigTextHandler
                 : Global.Languages[2];
         }
 
-        config.ConstItem ??= new ConstItem();
         if (isNewConfig)
         {
-            // PattN: fresh installs default to the Iran regional preset sources (Chocolate4U)
-            config.ConstItem.GeoSourceUrl = Global.GeoFilesSources[2];
-            config.ConstItem.SrsSourceUrl = Global.SingboxRulesetSources[2];
-            config.ConstItem.RouteRulesTemplateSourceUrl = Global.RoutingRulesSources[2];
+            // PattN: fresh installs default to the Iran regional preset sources (FDeghy's geo files and routing template,
+            // Chocolate4U's sing-box rule-sets)
+            config.RoutingBasicItem.GeoSourceUrl = Global.GeoFilesSources[2];
+            config.RoutingBasicItem.SrsSourceUrl = Global.SingboxRulesetSources[2];
+            config.RoutingBasicItem.RouteRulesTemplateSourceUrl = Global.RoutingRulesSources[2];
         }
 
         config.SimpleDNSItem ??= ConfigDbHandler.InitBuiltinSimpleDNS();
@@ -256,6 +256,34 @@ public static class ConfigTextHandler
         }
 
         return config;
+    }
+
+    /// <summary>
+    /// PattN: move the Iran geo source and routing template of Chocolate4U/Iran-v2ray-rules, which a fresh install or
+    /// the Iran preset of an earlier PattN saved, to FDeghy's fork of it (Global.GeoFilesSources[2],
+    /// Global.RoutingRulesSources[2]). Any other URL stays, and so do the sing-box rule-sets: FDeghy has no sing-box
+    /// repository. AppManager runs it after MigrateConfigText, which moves the sources of an older settings file into
+    /// the routing settings.
+    /// </summary>
+    /// <param name="routingBasicItem">The saved sources</param>
+    /// <returns>true when a source moved</returns>
+    public static bool MigrateIranSources(RoutingBasicItem routingBasicItem)
+    {
+        const string chocolateGeoSourceUrl = "https://github.com/Chocolate4U/Iran-v2ray-rules/releases/latest/download/{0}.dat";
+        const string chocolateRoutingRulesSourceUrl = "https://raw.githubusercontent.com/Chocolate4U/Iran-v2ray-rules/main/v2rayN/template.json";
+
+        var moved = false;
+        if (routingBasicItem.GeoSourceUrl == chocolateGeoSourceUrl)
+        {
+            routingBasicItem.GeoSourceUrl = Global.GeoFilesSources[2];
+            moved = true;
+        }
+        if (routingBasicItem.RouteRulesTemplateSourceUrl == chocolateRoutingRulesSourceUrl)
+        {
+            routingBasicItem.RouteRulesTemplateSourceUrl = Global.RoutingRulesSources[2];
+            moved = true;
+        }
+        return moved;
     }
 
     /// <summary>
@@ -414,4 +442,36 @@ public static class ConfigTextHandler
     }
 
     #endregion DefaultServer
+
+    #region Migrate
+
+    public static async Task MigrateConfigText()
+    {
+        if (Config?.ConstItem != null)
+        {
+            Config.GuiItem ??= new GUIItem();
+            Config.RoutingBasicItem ??= new RoutingBasicItem();
+
+            Config.GuiItem.SubConvertUrl ??= Config.ConstItem.SubConvertUrl;
+
+            Config.RoutingBasicItem.GeoSourceUrl ??= Config.ConstItem.GeoSourceUrl;
+            Config.RoutingBasicItem.SrsSourceUrl ??= Config.ConstItem.SrsSourceUrl;
+            Config.RoutingBasicItem.RouteRulesTemplateSourceUrl ??= Config.ConstItem.RouteRulesTemplateSourceUrl;
+
+            Config?.ConstItem = null;
+
+            await SaveConfig();
+        }
+
+        if ((Config?.GuiItem?.AutoUpdateInterval ?? 0) != 0)
+        {
+            Config?.RoutingBasicItem?.AutoUpdateInterval = Config.GuiItem.AutoUpdateInterval;
+
+            Config.GuiItem.AutoUpdateInterval = 0;
+
+            await SaveConfig();
+        }
+    }
+
+    #endregion Migrate
 }
