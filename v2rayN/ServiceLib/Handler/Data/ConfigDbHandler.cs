@@ -3099,6 +3099,63 @@ public static class ConfigDbHandler
         await MigrateProfileExtraV2ToV3();
 
         await MigrateProfileTransportV3ToV4();
+
+        await MigrateAetherMasqueProfiles();
+    }
+
+    /// <summary>
+    /// PattN: Cloudflare's edge now answers the connect-ip request of aether's MASQUE path with 400, so a profile that
+    /// asked for MASQUE — or for MIM or WireGuard-over-MASQUE, which it carries — never built a tunnel and read as «the
+    /// core does not connect». Move those profiles to WireGuard once, keeping their endpoint and their keys, and record
+    /// it in <see cref="AetherItem.MasqueRetired" />: a profile the user sets back to MASQUE afterwards keeps that
+    /// choice, so this must not run again on the next start.
+    /// </summary>
+    public static async Task MigrateAetherMasqueProfiles()
+    {
+        if (CurrentConfig.AetherItem?.MasqueRetired == true)
+        {
+            return;
+        }
+
+        var items = await SQLiteHelper.Instance.QueryAsync<ProfileItem>(
+            $"SELECT * FROM ProfileItem WHERE ConfigType = {(int)EConfigType.Aether}");
+        var updates = MasqueItemsToRetire(items ?? []);
+
+        if (updates.Count > 0)
+        {
+            await SQLiteHelper.Instance.UpdateAllAsync(updates);
+            Logging.SaveLog($"Aether: {updates.Count} MASQUE profile(s) moved to WireGuard, which Cloudflare's edge still answers");
+        }
+
+        CurrentConfig.AetherItem ??= new();
+        CurrentConfig.AetherItem.MasqueRetired = true;
+        // A test, or a caller that has not loaded the settings yet, has nothing to persist: the profiles are already
+        // moved, and the next start finds none left to move.
+        if (ConfigState.Instance.IsInitialized)
+        {
+            await SaveConfig();
+        }
+    }
+
+    /// <summary>
+    /// The profiles of <paramref name="items" /> that ask for a tunnel the MASQUE carrier no longer builds, each moved to
+    /// the protocol that replaces its choice and returned for the write; the others are left as they are and left out.
+    /// </summary>
+    public static List<ProfileItem> MasqueItemsToRetire(IEnumerable<ProfileItem> items)
+    {
+        var updates = new List<ProfileItem>();
+        foreach (var item in items)
+        {
+            var extra = item.GetProtocolExtra();
+            var protocol = AetherProtocol.FromString(extra.AetherProtocol);
+            if (protocol == protocol.WithoutMasque)
+            {
+                continue;
+            }
+            item.SetProtocolExtra(extra with { AetherProtocol = protocol.WithoutMasque.Type });
+            updates.Add(item);
+        }
+        return updates;
     }
 
     private static async Task MigrateProfileExtraV2ToV3()

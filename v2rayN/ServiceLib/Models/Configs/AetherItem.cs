@@ -13,6 +13,14 @@ public class AetherItem
     /// </summary>
     public string? PsiphonRegions { get; set; }
 
+    /// <summary>
+    /// PattN: set once the profiles that asked for MASQUE have been moved to WireGuard, because Cloudflare's edge began
+    /// answering the connect-ip request of aether's MASQUE path with 400, so a MASQUE profile built no tunnel at all. A
+    /// profile the user sets back to MASQUE afterwards stays as chosen, so this gates a one-time migration and is not a
+    /// rule read on every start.
+    /// </summary>
+    public bool MasqueRetired { get; set; }
+
     // The settings of the WARP keys window (design 3.4, PattNG AetherKeysRepository): its own, no profile's. A null text
     // is a setting never stored, which reads as its default; see AetherKeysSource.SettingsOf.
 
