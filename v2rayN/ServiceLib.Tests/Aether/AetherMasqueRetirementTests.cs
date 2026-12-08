@@ -62,4 +62,41 @@ public class AetherMasqueRetirementTests
         await masque.Address.Should().BeEqualTo("162.159.192.1");
         await masque.Port.Should().BeEqualTo(2408);
     }
+
+    /// <summary>
+    /// A moved profile keeps the endpoint it pinned for MASQUE, and Cloudflare answers WireGuard on none of the MASQUE
+    /// ports: 443 there ends every attempt with «failed on forced peer: verify timeout». Such a pin is dropped; a
+    /// WireGuard port or a profile still on gool is left alone.
+    /// </summary>
+    [Test]
+    public async Task Masque_pinned_endpoints_are_dropped_and_WireGuard_endpoints_are_kept()
+    {
+        var pinnedMasque = AetherProfile(AetherProtocol.WireGuard);
+        pinnedMasque.Address = "162.159.199.106";
+        pinnedMasque.Port = 443;
+
+        var pinnedMasqueSni = AetherProfile(AetherProtocol.WireGuard);
+        pinnedMasqueSni.Address = "162.159.198.80";
+        pinnedMasqueSni.Port = 8443;
+
+        var pinnedWireGuard = AetherProfile(AetherProtocol.WireGuard);
+        pinnedWireGuard.Address = "162.159.195.228";
+        pinnedWireGuard.Port = 2408;
+
+        var onGool = AetherProfile(AetherProtocol.Gool);
+        onGool.Address = "162.159.192.1";
+        onGool.Port = 443;
+
+        var updates = ConfigDbHandler.MasqueEndpointsToClear([pinnedMasque, pinnedMasqueSni, pinnedWireGuard, onGool]);
+
+        await updates.Should().HaveCount(2);
+        foreach (var cleared in new[] { pinnedMasque, pinnedMasqueSni })
+        {
+            await cleared.Address.Should().BeEqualTo(string.Empty);
+            await cleared.Port.Should().BeEqualTo(0);
+        }
+        await pinnedWireGuard.Address.Should().BeEqualTo("162.159.195.228");
+        await pinnedWireGuard.Port.Should().BeEqualTo(2408);
+        await onGool.Port.Should().BeEqualTo(443);
+    }
 }

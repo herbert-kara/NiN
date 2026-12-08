@@ -21,6 +21,12 @@ public class AetherItem
     /// </summary>
     public bool MasqueRetired { get; set; }
 
+    /// <summary>
+    /// PattN: set once the endpoint a moved profile pinned for MASQUE has been dropped, because Cloudflare does not speak
+    /// WireGuard on those ports and the core failed every attempt with «failed on forced peer: verify timeout».
+    /// </summary>
+    public bool MasqueEndpointsCleared { get; set; }
+
     // The settings of the WARP keys window (design 3.4, PattNG AetherKeysRepository): its own, no profile's. A null text
     // is a setting never stored, which reads as its default; see AetherKeysSource.SettingsOf.
 

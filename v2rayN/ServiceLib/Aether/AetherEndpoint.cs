@@ -14,6 +14,16 @@ public sealed record AetherEndpoint(string Host, int Port)
     }
 
     /// <summary>
+    /// The ports aether's MASQUE carrier answers on. Cloudflare does not speak WireGuard on them, so a profile that
+    /// pinned one of them for MASQUE and was moved to WireGuard must drop it: otherwise the core ends every profile it
+    /// tries with «failed on forced peer: verify timeout» and no tunnel ever comes up.
+    /// </summary>
+    public static IReadOnlySet<int> MasquePorts { get; } = new HashSet<int> { 443, 8443, 8095, 4443 };
+
+    /// <summary>Whether <paramref name="port" /> belongs to the MASQUE carrier rather than to WireGuard.</summary>
+    public static bool PinsMasquePort(int? port) => port is { } value && MasquePorts.Contains(value);
+
+    /// <summary>
     /// The endpoint of an IP address, brackets around it or not, and a port from 1 to 65535; null when either is
     /// something else, a host name among it. Digits of any script count (see <see cref="AetherDigits" />), and the
     /// spaces around each are Kotlin's (see <see cref="KotlinText" />).

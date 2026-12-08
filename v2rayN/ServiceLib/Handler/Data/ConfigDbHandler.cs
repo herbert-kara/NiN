@@ -3101,6 +3101,8 @@ public static class ConfigDbHandler
         await MigrateProfileTransportV3ToV4();
 
         await MigrateAetherMasqueProfiles();
+
+        await MigrateAetherMasqueEndpoints();
     }
 
     /// <summary>
@@ -3153,6 +3155,59 @@ public static class ConfigDbHandler
                 continue;
             }
             item.SetProtocolExtra(extra with { AetherProtocol = protocol.WithoutMasque.Type });
+            updates.Add(item);
+        }
+        return updates;
+    }
+
+    /// <summary>
+    /// PattN: the move above keeps a profile's endpoint, and one pinned for MASQUE (443, 8443, 8095, 4443) is a port
+    /// Cloudflare never answers WireGuard on, so every attempt ended «failed on forced peer: verify timeout». Drop such an
+    /// endpoint from the profiles now on WireGuard, once, so the core scans for a WireGuard gateway instead.
+    /// </summary>
+    public static async Task MigrateAetherMasqueEndpoints()
+    {
+        if (CurrentConfig.AetherItem?.MasqueEndpointsCleared == true)
+        {
+            return;
+        }
+
+        var items = await SQLiteHelper.Instance.QueryAsync<ProfileItem>(
+            $"SELECT * FROM ProfileItem WHERE ConfigType = {(int)EConfigType.Aether}");
+        var updates = MasqueEndpointsToClear(items ?? []);
+        if (updates.Count > 0)
+        {
+            await SQLiteHelper.Instance.UpdateAllAsync(updates);
+            Logging.SaveLog($"Aether: {updates.Count} MASQUE endpoint(s) dropped from WireGuard profiles");
+        }
+
+        CurrentConfig.AetherItem ??= new();
+        CurrentConfig.AetherItem.MasqueEndpointsCleared = true;
+        if (ConfigState.Instance.IsInitialized)
+        {
+            await SaveConfig();
+        }
+    }
+
+    /// <summary>
+    /// The profiles of <paramref name="items" /> that are on WireGuard yet pin an endpoint the MASQUE carrier owns, each
+    /// cleared of that endpoint and returned for the write; the others are left as they are and left out.
+    /// </summary>
+    public static List<ProfileItem> MasqueEndpointsToClear(IEnumerable<ProfileItem> items)
+    {
+        var updates = new List<ProfileItem>();
+        foreach (var item in items)
+        {
+            if (AetherProtocol.FromString(item.GetProtocolExtra().AetherProtocol) != AetherProtocol.WireGuard)
+            {
+                continue;
+            }
+            if (!AetherEndpoint.PinsMasquePort(item.Port))
+            {
+                continue;
+            }
+            item.Address = string.Empty;
+            item.Port = 0;
             updates.Add(item);
         }
         return updates;
