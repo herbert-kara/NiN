@@ -3100,39 +3100,38 @@ public static class ConfigDbHandler
 
         await MigrateProfileTransportV3ToV4();
 
-        await MigrateAetherMasqueProfiles();
+        await RestoreAetherMasqueProfiles();
 
         await MigrateAetherMasqueEndpoints();
     }
 
     /// <summary>
-    /// PattN: Cloudflare's edge now answers the connect-ip request of aether's MASQUE path with 400, so a profile that
-    /// asked for MASQUE — or for MIM or WireGuard-over-MASQUE, which it carries — never built a tunnel and read as «the
-    /// core does not connect». Move those profiles to WireGuard once, keeping their endpoint and their keys, and record
-    /// it in <see cref="AetherItem.MasqueRetired" />: a profile the user sets back to MASQUE afterwards keeps that
-    /// choice, so this must not run again on the next start.
+    /// PattN: undoes the move an earlier build made when Cloudflare's edge answered a MASQUE connect-ip request with 400
+    /// from one network only. That refusal came from the caller's address, not from the carrier: MASQUE is answered as
+    /// usual from a phone or a home line, and it is the carrier that gets through where WireGuard's UDP does not. So a
+    /// profile the move left on WireGuard goes back to MASQUE once, and whatever the user set afterwards is kept.
     /// </summary>
-    public static async Task MigrateAetherMasqueProfiles()
+    public static async Task RestoreAetherMasqueProfiles()
     {
-        if (CurrentConfig.AetherItem?.MasqueRetired == true)
+        if (CurrentConfig.AetherItem?.MasqueRetired != true)
         {
             return;
         }
 
         var items = await SQLiteHelper.Instance.QueryAsync<ProfileItem>(
             $"SELECT * FROM ProfileItem WHERE ConfigType = {(int)EConfigType.Aether}");
-        var updates = MasqueItemsToRetire(items ?? []);
+        var updates = MasqueItemsToRestore(items ?? []);
 
         if (updates.Count > 0)
         {
             await SQLiteHelper.Instance.UpdateAllAsync(updates);
-            Logging.SaveLog($"Aether: {updates.Count} MASQUE profile(s) moved to WireGuard, which Cloudflare's edge still answers");
+            Logging.SaveLog($"Aether: {updates.Count} profile(s) back on MASQUE, which this network answers");
         }
 
         CurrentConfig.AetherItem ??= new();
-        CurrentConfig.AetherItem.MasqueRetired = true;
+        CurrentConfig.AetherItem.MasqueRetired = false;
         // A test, or a caller that has not loaded the settings yet, has nothing to persist: the profiles are already
-        // moved, and the next start finds none left to move.
+        // back, and the next start finds none left to restore.
         if (ConfigState.Instance.IsInitialized)
         {
             await SaveConfig();
@@ -3140,21 +3139,20 @@ public static class ConfigDbHandler
     }
 
     /// <summary>
-    /// The profiles of <paramref name="items" /> that ask for a tunnel the MASQUE carrier no longer builds, each moved to
-    /// the protocol that replaces its choice and returned for the write; the others are left as they are and left out.
+    /// The profiles of <paramref name="items" /> the earlier move left on WireGuard, each put back on the MASQUE carrier
+    /// and returned for the write; every other protocol is left as it is and left out.
     /// </summary>
-    public static List<ProfileItem> MasqueItemsToRetire(IEnumerable<ProfileItem> items)
+    public static List<ProfileItem> MasqueItemsToRestore(IEnumerable<ProfileItem> items)
     {
         var updates = new List<ProfileItem>();
         foreach (var item in items)
         {
             var extra = item.GetProtocolExtra();
-            var protocol = AetherProtocol.FromString(extra.AetherProtocol);
-            if (protocol == protocol.WithoutMasque)
+            if (AetherProtocol.FromString(extra.AetherProtocol) != AetherProtocol.WireGuard)
             {
                 continue;
             }
-            item.SetProtocolExtra(extra with { AetherProtocol = protocol.WithoutMasque.Type });
+            item.SetProtocolExtra(extra with { AetherProtocol = AetherProtocol.Masque.Type });
             updates.Add(item);
         }
         return updates;

@@ -44,12 +44,6 @@ public sealed record AetherProtocol
     /// <summary>Whether the tunnel is two hops, an outer and an inner one, in place of one endpoint.</summary>
     public bool TwoHops => this == Gool || this == Mim || this == WgOverMasque;
 
-    /// <summary>
-    /// PattN: <see cref="WireGuard" /> for every protocol the MASQUE carrier runs, since Cloudflare's edge answers a
-    /// MASQUE connect-ip request with 400 and such a tunnel never comes up; the protocol itself otherwise.
-    /// </summary>
-    public AetherProtocol WithoutMasque => OverMasque ? WireGuard : this;
-
     /// <summary>Whether the two hops must be different addresses, as the core requires of WARP-in-WARP and MASQUE-in-MASQUE.</summary>
     public bool DistinctHops => this == Gool || this == Mim;
 

@@ -14,10 +14,10 @@ public class AetherItem
     public string? PsiphonRegions { get; set; }
 
     /// <summary>
-    /// PattN: set once the profiles that asked for MASQUE have been moved to WireGuard, because Cloudflare's edge began
-    /// answering the connect-ip request of aether's MASQUE path with 400, so a MASQUE profile built no tunnel at all. A
-    /// profile the user sets back to MASQUE afterwards stays as chosen, so this gates a one-time migration and is not a
-    /// rule read on every start.
+    /// PattN: set while the profiles an earlier build moved off MASQUE have not been put back. That build read
+    /// Cloudflare's 400 on a MASQUE connect-ip request as the carrier being dead, while the refusal came from the one
+    /// network it was measured on: MASQUE is answered as usual from a phone or a home line, and it is the carrier that
+    /// gets through where WireGuard's UDP does not.
     /// </summary>
     public bool MasqueRetired { get; set; }
 
