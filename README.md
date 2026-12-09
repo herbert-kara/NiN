@@ -15,6 +15,10 @@ Personal fork of [PattN](https://github.com/patterniha/PattN), based on [v2rayN]
 
 [Releases](https://github.com/herbert-kara/NiN/releases) · [Build status](https://github.com/herbert-kara/NiN/actions/workflows/nin-release.yml)
 
+## آموزش‌ها (فارسی)
+
+- [رفع تحریم بدون سایفون: زنجیره‌کردن ساب freesocks روی کانفیگ MASQUE](docs/freesocks-masque-chain.fa.md)
+
 ## Custom Workflow
 
 A dedicated workflow builds the tests and both Windows x64 UIs. Tags `v*-nin.*` are only published after tests and both builds succeed. Files are not digitally signed; a SHA-256 is placed next to the ZIP. A successful build is not a substitute for testing the connection on your device.
