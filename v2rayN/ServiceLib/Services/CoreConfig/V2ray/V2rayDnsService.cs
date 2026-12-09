@@ -95,7 +95,9 @@ public partial class CoreConfigV2rayService
 
             var plan = BuildDnsRoutingPlan(simpleDnsItem);
             var fakeIPMatchDomain = BuildFakeIPMatchDomain(plan, simpleDnsItem);
-            if (fakeIPMatchDomain.Count > 0)
+            // PattN: the pool serves the names no rule lists too (FakeIPForUnlisted), so a routing whose rules list no
+            // domain needs it as well
+            if (fakeIPMatchDomain.Count > 0 || FakeIPForUnlisted(plan, simpleDnsItem))
             {
                 GenFakeDns(simpleDnsItem);
             }
@@ -126,7 +128,10 @@ public partial class CoreConfigV2rayService
                 });
             }
 
-            var finalRule = BuildFinalRule();
+            // PattN: the DNS module's own queries, the remote servers', go to the proxy whatever the final outbound is, as
+            // they did before it and as sing-box's remote DNS does (its detour): a final outbound of direct would send them
+            // out direct, one of block would drop them
+            var finalRule = BuildFinalRule(false);
             dnsItem.tag = Global.DnsTag;
             dnsRouteRules.Add(new()
             {
@@ -143,31 +148,6 @@ public partial class CoreConfigV2rayService
         {
             Logging.SaveLog(_tag, ex);
         }
-    }
-
-    // PattN: internal, for the sing-box configuration too (SingboxDnsService.UseDirectDns)
-    internal static bool IsCatchAllRule(RulesItem rule)
-    {
-        if (!rule.Enabled)
-        {
-            return false;
-        }
-
-        var hasNoFilters = rule.InboundTag is not { Count: > 0 }
-                            && rule.Domain is not { Count: > 0 }
-                            && rule.Protocol is not { Count: > 0 }
-                            && rule.Process is not { Count: > 0 };
-
-        var isWildcardIp = rule.Ip is null
-                            || rule.Ip.Count == 0
-                            || rule.Ip.Contains("0.0.0.0/0")
-                            || rule.Ip.Contains("::/0");
-
-        var isWildcardPort = string.IsNullOrEmpty(rule.Port) || rule.Port is "0-65535" or "1-65535";
-
-        var isWildcardNetwork = string.IsNullOrEmpty(rule.Network) || rule.Network is "tcp,udp" or "udp,tcp";
-
-        return hasNoFilters && isWildcardIp && isWildcardPort && isWildcardNetwork;
     }
 
     private void CheckFakeIPRanges()
@@ -275,7 +255,9 @@ public partial class CoreConfigV2rayService
         var rules = JsonUtils.Deserialize<List<RulesItem>>(context.RoutingItem?.RuleSet) ?? [];
         // The core stops at the first matching rule, so only the first catch-all rule
         // decides whether the default DNS path goes direct.
-        plan.UseDirectDns = rules.FirstOrDefault(IsCatchAllRule)?.OutboundTag == Global.DirectTag;
+        var catchAll = rules.FirstOrDefault(it => RoutingRuleUtils.IsCatchAllRule(it));
+        plan.UseDirectDns = (catchAll?.OutboundTag
+            ?? RoutingRuleUtils.GetFinalOutboundTag(context.RoutingItem)) == Global.DirectTag;
         CollectRoutingDomains(rules, plan);
 
         return plan;
@@ -298,6 +280,17 @@ public partial class CoreConfigV2rayService
             fakeIPMatchDomain.UnionWith(plan.ExpectedDomainList);
         }
         return fakeIPMatchDomain;
+    }
+
+    /// <summary>
+    /// PattN: whether FakeDNS answers the names no rule lists, through the fallback. With Global FakeIP off, FakeIP is for
+    /// the names that go to the proxy: when the routing's default is direct, a name no rule lists goes direct, and the
+    /// direct DNS gives it its real address, as sing-box does (its fakeip rule for every name is there only when the
+    /// default is not direct). Otherwise it gets a FakeIP, as in sing-box, even when no rule lists a domain.
+    /// </summary>
+    private static bool FakeIPForUnlisted(DnsRoutingPlan plan, SimpleDNSItem simpleDnsItem)
+    {
+        return simpleDnsItem.FakeIP == true && !(plan.UseDirectDns && simpleDnsItem.GlobalFakeIp == false);
     }
 
     private static void CollectRoutingDomains(List<RulesItem> rules, DnsRoutingPlan plan)
@@ -398,9 +391,18 @@ public partial class CoreConfigV2rayService
             // full: so only the proxy host itself matches, a plain entry is a substring match in Xray DNS
             AddDnsServers(plan.DirectDns, context.ProtectDomainList.Select(d => $"full:{d}").ToHashSet(), true);
         }
-        // PattN: no skipFallback ("Fix DNS 3"): a name no server lists falls back to FakeDNS first, so it gets a fake IP
-        // too; Xray's own lookups skip FakeDNS and go on to the real servers after it
-        AddDnsServers(["fakedns"], fakeIPMatchDomain, false, false, skipFallback: false);
+        // PattN: FakeDNS also answers the names no rule lists, through the fallback (FakeIPForUnlisted); it is there then
+        // even when no rule lists a domain, with no domains of its own
+        var fakeIPForUnlisted = FakeIPForUnlisted(plan, context.SimpleDnsItem);
+        if (fakeIPMatchDomain.Count > 0 || fakeIPForUnlisted)
+        {
+            servers.Add(new()
+            {
+                address = "fakedns",
+                domains = fakeIPMatchDomain.Count > 0 ? fakeIPMatchDomain.ToList() : null,
+                skipFallback = fakeIPForUnlisted ? null : true,
+            });
+        }
 
         AddDnsServers(plan.RemoteDns, plan.ProxyDomainList);
         AddDnsServers(plan.DirectDns, plan.DirectDomainList, true);
