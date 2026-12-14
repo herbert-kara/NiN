@@ -27,6 +27,13 @@ public class AetherItem
     /// </summary>
     public bool MasqueEndpointsCleared { get; set; }
 
+    /// <summary>
+    /// NiN: set once the Aether profiles that dialled out directly (no exit-node) were given the exit-node of the
+    /// profile the app was last on and the turbo scan (<see cref="AetherExitDefaults" />). The settings stay on the
+    /// profiles as ordinary values the user can edit, so the flag only keeps the migration from running twice.
+    /// </summary>
+    public bool AetherExitDefaults { get; set; }
+
     // The settings of the WARP keys window (design 3.4, PattNG AetherKeysRepository): its own, no profile's. A null text
     // is a setting never stored, which reads as its default; see AetherKeysSource.SettingsOf.
 

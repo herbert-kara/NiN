@@ -3114,6 +3114,8 @@ public static class ConfigDbHandler
         await RestoreAetherMasqueProfiles();
 
         await MigrateAetherMasqueEndpoints();
+
+        await MigrateAetherExitDefaults();
     }
 
     /// <summary>
@@ -3220,6 +3222,50 @@ public static class ConfigDbHandler
             updates.Add(item);
         }
         return updates;
+    }
+
+    /// <summary>
+    /// NiN: gives the Aether profiles that dial out directly (no exit-node) the exit-node of the profile the app was
+    /// last on (<see cref="AetherExitDefaults" />), and their balanced scan the turbo one, once. A MASQUE tunnel
+    /// dialled straight out of an Iranian line leaves Cloudflare in Iran and blocked destinations stall through it,
+    /// while the same tunnel through a foreign profile leaves abroad; the turbo scan also validates inside the test's
+    /// 12 s budget where the balanced scan does not. Without a profile that can be an exit-node yet the migration
+    /// leaves the profiles and the flag alone, so the next start tries again; what the user set on a profile is kept.
+    /// </summary>
+    public static async Task MigrateAetherExitDefaults()
+    {
+        if (CurrentConfig.AetherItem?.AetherExitDefaults == true)
+        {
+            return;
+        }
+
+        var items = await SQLiteHelper.Instance.QueryAsync<ProfileItem>(
+            $"SELECT * FROM ProfileItem WHERE ConfigType = {(int)EConfigType.Aether}");
+        if (items == null || items.Count == 0)
+        {
+            return;
+        }
+
+        var profiles = await ConfigDbQuery.ProfileItems(string.Empty) ?? [];
+        var node = AetherExitDefaults.NodeName(profiles, CurrentConfig.IndexId, CurrentConfig.PreIndexId);
+        if (node == null)
+        {
+            return;
+        }
+
+        var updates = AetherExitDefaults.Apply(items, node);
+        if (updates.Count > 0)
+        {
+            await SQLiteHelper.Instance.UpdateAllAsync(updates);
+            Logging.SaveLog($"Aether: {updates.Count} profile(s) dial out through '{node}' with the turbo scan");
+        }
+
+        CurrentConfig.AetherItem ??= new();
+        CurrentConfig.AetherItem.AetherExitDefaults = true;
+        if (ConfigState.Instance.IsInitialized)
+        {
+            await SaveConfig();
+        }
     }
 
     /// <summary>
