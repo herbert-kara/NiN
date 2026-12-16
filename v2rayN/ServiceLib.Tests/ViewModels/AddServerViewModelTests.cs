@@ -100,6 +100,8 @@ public class AddServerViewModelTests
     public async Task AddServerViewModel_SaveServerAsync_ShouldPersistXdriveFields()
     {
         CoreConfigTestFactory.BindAppManagerConfig(CoreConfigTestFactory.CreateConfig());
+        // PattN: the save reads and writes the ProfileItem table, which no other test may have made yet
+        SQLiteHelper.Instance.CreateTable<ProfileItem>();
 
         var profile = new ProfileItem
         {
@@ -134,5 +136,50 @@ public class AddServerViewModelTests
         await extra.XdriveS3Bucket.Should().BeEqualTo("bucket-1");
         await extra.XdriveS3PathStyle.Should().BeEqualTo(false);
         await extra.XdriveExtra.Should().BeEqualTo("{\"concurrency\":8}");
+    }
+
+    [Test]
+    public async Task AddServerViewModel_ShouldDisableAutoMux_WhenSwitchingAwayFromXdrive()
+    {
+        CoreConfigTestFactory.BindAppManagerConfig(CoreConfigTestFactory.CreateConfig());
+
+        var profile = new ProfileItem
+        {
+            IndexId = "test-node",
+            ConfigType = EConfigType.VLESS,
+            Address = "example.com",
+            Port = 443,
+            Network = nameof(ETransport.xdrive),
+        };
+
+        var vm = new AddServerViewModel(profile);
+        await vm.MuxEnabled.Should().BeTrue();
+
+        vm.Network = nameof(ETransport.raw);
+
+        await vm.MuxEnabled.Should().BeFalse();
+    }
+
+    [Test]
+    public async Task AddServerViewModel_ShouldKeepManualMux_WhenSwitchingNonXdriveTransports()
+    {
+        CoreConfigTestFactory.BindAppManagerConfig(CoreConfigTestFactory.CreateConfig());
+
+        var profile = new ProfileItem
+        {
+            IndexId = "test-node",
+            ConfigType = EConfigType.VLESS,
+            Address = "example.com",
+            Port = 443,
+            Network = nameof(ETransport.raw),
+            MuxEnabled = true,
+        };
+
+        var vm = new AddServerViewModel(profile);
+        await vm.MuxEnabled.Should().BeTrue();
+
+        vm.Network = nameof(ETransport.ws);
+
+        await vm.MuxEnabled.Should().BeTrue();
     }
 }

@@ -15,6 +15,7 @@ public partial class MainWindowViewModel : MyReactiveObject
     public ClashConnectionsViewModel ClashConnectionsViewModel { get; } = new();
     public CheckUpdateViewModel CheckUpdateViewModel { get; } = new();
     public BackupAndRestoreViewModel BackupAndRestoreViewModel { get; } = new();
+    public SubscriptionWorkflowViewModel SubscriptionWorkflowViewModel { get; }
     public StatusBarViewModel StatusBarViewModel { get; } = StatusBarViewModel.Instance;
 
     private TrafficWatchdogService? _trafficWatchdog;
@@ -103,6 +104,7 @@ public partial class MainWindowViewModel : MyReactiveObject
         _config = ConfigTextHandler.Config;
         BlIsWindows = Utils.IsWindows();
         MainGirdOrientation = _config.UiItem.MainGirdOrientation;
+        SubscriptionWorkflowViewModel = new SubscriptionWorkflowViewModel(ProfilesViewModel);
 
         #region WhenAnyValue && ReactiveCommand
 
