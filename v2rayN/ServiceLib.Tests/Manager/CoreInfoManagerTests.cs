@@ -3,22 +3,23 @@ namespace ServiceLib.Tests.Manager;
 public class CoreInfoManagerTests
 {
     [Test]
-    public async Task DesktopUpdateMetadataDoesNotOfferManualOnlyLinuxArchitectures()
+    public async Task DesktopUpdateMetadataOffersEveryLinuxArchitecture()
     {
+        // NiN: the fork lists its own riscv64 and loong64 archives, so they are offered.
         var app = new CoreInfoManager().GetCoreInfo(ECoreType.v2rayN)!;
 
-        await app.GetLinuxDownloadUrl(Architecture.RiscV64).Should().BeNull();
-        await app.GetLinuxDownloadUrl(Architecture.LoongArch64).Should().BeNull();
+        await app.GetLinuxDownloadUrl(Architecture.RiscV64).Should().BeEqualTo("https://github.com/herbert-kara/NiN/releases/download/{0}/NiN-linux-riscv64.zip");
+        await app.GetLinuxDownloadUrl(Architecture.LoongArch64).Should().BeEqualTo("https://github.com/herbert-kara/NiN/releases/download/{0}/NiN-linux-loong64.zip");
     }
 
     [Test]
-    [Arguments(Architecture.X64, "PattN-linux-64.zip")]
-    [Arguments(Architecture.Arm64, "PattN-linux-arm64.zip")]
+    [Arguments(Architecture.X64, "NiN-linux-64.zip")]
+    [Arguments(Architecture.Arm64, "NiN-linux-arm64.zip")]
     public async Task DesktopUpdateMetadataOffersTheExactLinuxArchive(Architecture architecture, string asset)
     {
         var app = new CoreInfoManager().GetCoreInfo(ECoreType.v2rayN)!;
 
-        await app.GetLinuxDownloadUrl(architecture).Should().BeEqualTo($"https://github.com/patterniha/PattN/releases/download/{{0}}/{asset}");
+        await app.GetLinuxDownloadUrl(architecture).Should().BeEqualTo($"https://github.com/herbert-kara/NiN/releases/download/{{0}}/{asset}");
     }
 
     [Test]
