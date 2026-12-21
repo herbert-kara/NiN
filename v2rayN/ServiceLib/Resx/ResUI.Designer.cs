@@ -2518,7 +2518,7 @@ namespace ServiceLib.Resx {
         }
         
         /// <summary>
-        ///   查找类似 The MASQUE SNI must be a domain name such as chatgpt.com, a comma-separated list of them, or auto 的本地化字符串。
+        ///   查找类似 The MASQUE SNI must be a domain name such as www.chess.com, a comma-separated list of them, or auto 的本地化字符串。
         /// </summary>
         public static string MsgAetherInvalidMasqueSni {
             get {
@@ -6432,6 +6432,96 @@ namespace ServiceLib.Resx {
         public static string TbRoutingTips {
             get {
                 return ResourceManager.GetString("TbRoutingTips", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Match Conditions (AND) 的本地化字符串。
+        /// </summary>
+        public static string TbRuleConditionHeader {
+            get {
+                return ResourceManager.GetString("TbRuleConditionHeader", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 All 的本地化字符串。
+        /// </summary>
+        public static string TbRuleFieldAll {
+            get {
+                return ResourceManager.GetString("TbRuleFieldAll", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Domain 的本地化字符串。
+        /// </summary>
+        public static string TbRuleFieldDomain {
+            get {
+                return ResourceManager.GetString("TbRuleFieldDomain", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Inbound Tag 的本地化字符串。
+        /// </summary>
+        public static string TbRuleFieldInboundTag {
+            get {
+                return ResourceManager.GetString("TbRuleFieldInboundTag", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 IP 的本地化字符串。
+        /// </summary>
+        public static string TbRuleFieldIp {
+            get {
+                return ResourceManager.GetString("TbRuleFieldIp", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Network 的本地化字符串。
+        /// </summary>
+        public static string TbRuleFieldNetwork {
+            get {
+                return ResourceManager.GetString("TbRuleFieldNetwork", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Outbound Tag 的本地化字符串。
+        /// </summary>
+        public static string TbRuleFieldOutboundTag {
+            get {
+                return ResourceManager.GetString("TbRuleFieldOutboundTag", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Port 的本地化字符串。
+        /// </summary>
+        public static string TbRuleFieldPort {
+            get {
+                return ResourceManager.GetString("TbRuleFieldPort", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Process 的本地化字符串。
+        /// </summary>
+        public static string TbRuleFieldProcess {
+            get {
+                return ResourceManager.GetString("TbRuleFieldProcess", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Protocol 的本地化字符串。
+        /// </summary>
+        public static string TbRuleFieldProtocol {
+            get {
+                return ResourceManager.GetString("TbRuleFieldProtocol", resourceCulture);
             }
         }
         
