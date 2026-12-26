@@ -451,6 +451,6 @@ public class ParityValidationTests
         string? xudpProxyUDP443,
         string? fragmentPackets) => new(
             false, "warning", fingerprint, userAgent, null, null,
-            null, null, xudpProxyUDP443, mux4SboxProtocol, null, false,
+            null, null, xudpProxyUDP443, null, null, mux4SboxProtocol, null, false,
             0, 0, false, false, fragmentPackets, [], [], null);
 }

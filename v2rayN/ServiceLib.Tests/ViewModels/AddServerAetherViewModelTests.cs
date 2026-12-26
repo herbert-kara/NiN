@@ -213,7 +213,7 @@ public class AddServerAetherViewModelTests
         await vm.Address.Should().BeEqualTo(string.Empty);
         await vm.Remarks.Should().BeEqualTo(string.Empty);
         // Shown filled in, so that what the core is told is in sight.
-        await vm.MasqueSni.Should().BeEqualTo("www.chess.com");
+        await vm.MasqueSni.Should().BeEqualTo("chatgpt.com");
         await vm.EchDns.Should().BeEqualTo("udp://1.1.1.1");
         await vm.EchDomain.Should().BeEqualTo("cloudflare-ech.com");
         await vm.Ech.Should().BeFalse();
@@ -727,7 +727,7 @@ public class AddServerAetherViewModelTests
         }
         vm.MasqueSni = " ";
         await vm.ToProfileItem().GetProtocolExtra().AetherMasqueSni.Should().BeNull();
-        await (await Editor(new FakeSource(), vm.ToProfileItem())).MasqueSni.Should().BeEqualTo("www.chess.com");
+        await (await Editor(new FakeSource(), vm.ToProfileItem())).MasqueSni.Should().BeEqualTo("chatgpt.com");
     }
 
     [Test]
@@ -853,7 +853,13 @@ public class AddServerAetherViewModelTests
         var vm = await Editor(new FakeSource());
         await vm.ProtocolLabels.Should().BeEquivalentTo(["MASQUE", "WireGuard", "WARP-in-WARP", "MASQUE-in-MASQUE", "WireGuard over MASQUE"], CollectionOrdering.Matching);
         await vm.TransportLabels.Should().BeEquivalentTo(["HTTP/3", "HTTP/2"], CollectionOrdering.Matching);
-        await vm.FingerprintLabels.Should().BeEquivalentTo(["Chrome", "Chrome 120", "Firefox", "Semi-Python", "Go"], CollectionOrdering.Matching);
+        await vm.FingerprintLabels.Should().BeEquivalentTo(
+            [
+                "Chrome", "Chrome 120", "Firefox", "Semi-Python", "Go",
+                "Chrome shuffle extensions", "Chrome 120 shuffle extensions", "Firefox shuffle extensions",
+                "Semi-Python shuffle extensions", "Go shuffle extensions",
+            ],
+            CollectionOrdering.Matching);
         await vm.ScanModeLabels.Count.Should().BeEqualTo(AetherScanMode.All.Count);
         await vm.ObfuscationLabels.Count.Should().BeEqualTo(AetherObfuscation.All.Count);
         await vm.PsiphonLabels.Count.Should().BeEqualTo(AetherPsiphon.All.Count);
